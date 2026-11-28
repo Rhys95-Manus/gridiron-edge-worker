@@ -699,7 +699,9 @@ def pricer_evaluate_cmd(
     dest.mkdir(parents=True, exist_ok=True)
     for name, pairs in keep.items():
         pairs.write_parquet(dest / f"pairs_{name}.parquet")
-    (dest / "results.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
+    (dest / "results.json").write_text(
+        json.dumps(res, indent=1, default=str), encoding="utf-8", newline="\n"
+    )
     for stat, r in res["main"].items():
         print(f"{stat}: winner {r['winner']}, PRV-11 {'PASS' if r['prv11']['passed'] else 'FAIL'}")
     print(f"done {res['runtime_s']}s -> {dest / 'results.json'}")
