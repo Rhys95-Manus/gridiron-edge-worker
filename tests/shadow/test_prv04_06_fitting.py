@@ -237,6 +237,39 @@ def test_fit_window_fits_every_family_at_exactly_the_minimum() -> None:
     assert set(f.nb_size) == set(GROUPS) and not f.missing
 
 
+def test_fit_window_fits_only_the_listed_families() -> None:
+    sizes = {"RB": MIN_N, "TE": MIN_N, "WR": MIN_N + 200}
+    rows = {
+        s: _rows(s, sizes, i)
+        for i, s in enumerate(("receptions", "receiving_yards", "rushing_yards"))
+    }
+    full = fit_window(pricer_window("S2022"), rows, _pools())
+    only = fit_window(
+        pricer_window("S2022"),
+        rows,
+        _pools(),
+        families={
+            "receptions": ("negative_binomial",),
+            "receiving_yards": ("empirical_ratio",),
+            "rushing_yards": ("empirical_ratio",),
+        },
+    )
+    assert only.nb_size == full.nb_size
+    assert only.empirical == full.empirical
+    assert not only.carries_size and not only.compound_per_carry_mean
+    assert not only.compound_receiving and not only.hurdle and not only.shifted
+    assert not only.missing
+
+
+def test_fit_window_refuses_an_unknown_family() -> None:
+    rows = {
+        s: _rows(s, {"WR": MIN_N}, i)
+        for i, s in enumerate(("receptions", "receiving_yards", "rushing_yards"))
+    }
+    with pytest.raises(ValueError, match="PRV-10"):
+        fit_window(pricer_window("S2022"), rows, _pools(), families={"receptions": ("gamma",)})
+
+
 def test_fit_file_round_trips_and_passes_the_provenance_checks(tmp_path: Path) -> None:
     f = _window_fit(MIN_N - 1)
     folder = tmp_path / FIT_VERSION

@@ -388,3 +388,159 @@ def test_training_rows_need_the_same_team() -> None:
     mu = with_availability(_mu_rows([("TMA", "A1")]), _inj([]), season=2022, week=5)
     labels = labels_from(_played([("A1", "TMB", g)]), _ff([]), 2022)
     assert training_rows(mu, labels, "receptions").height == 0
+
+
+# ---- PRV-03 diagnostic (sync #9): E_played for a season's mu rows ----
+
+from ge.pricer_v0.projection import e_played  # noqa: E402
+from ge.pricer_v0.training import E_PLAYED_SCHEMA, season_e_played, with_e_played  # noqa: E402
+
+
+def _ep_games(weeks: tuple[int, ...]) -> pl.DataFrame:
+    return pl.DataFrame(
+        [
+            {"team": t, "game_id": f"2022_{w:02d}_TMA_TMB", "week": w, "g": float(i)}
+            for t in ("TMA", "TMB")
+            for i, w in enumerate(sorted(weeks, reverse=True))
+        ],
+        schema={"team": pl.Utf8, "game_id": pl.Utf8, "week": pl.Int64, "g": pl.Float64},
+    )
+
+
+def _ep_schedule() -> pl.DataFrame:
+    weeks = (5, 4)
+    return pl.DataFrame(
+        {
+            "game_id": [f"2022_{w:02d}_TMA_TMB" for w in weeks],
+            "kickoff_utc": [
+                dt.datetime(2022, 9, 4, 17, tzinfo=UTC) + dt.timedelta(days=7 * w) for w in weeks
+            ],
+            "home_team": ["TMB", "TMB"],
+            "away_team": ["TMA", "TMA"],
+            "week": list(weeks),
+        },
+        schema={
+            "game_id": pl.Utf8,
+            "kickoff_utc": pl.Datetime("us", "UTC"),
+            "home_team": pl.Utf8,
+            "away_team": pl.Utf8,
+            "week": pl.Int64,
+        },
+    )
+
+
+def _ep_ff() -> pl.DataFrame:
+    rows = [
+        {
+            "game_id": f"2022_{w:02d}_TMA_TMB",
+            "player_id": "A1",
+            "posteam": "TMA",
+            "position": "WR",
+            "rec_attempt": 4.0,
+            "receptions_exp": float(w),
+            "rec_yards_gained_exp": 10.0 * w,
+        }
+        for w in (1, 2, 4)
+    ]
+    return _ff(rows)
+
+
+def _ep_mu() -> pl.DataFrame:
+    base = _mu_rows([("TMA", "A1")])
+    rows = []
+    for gid_, stat, e in (
+        ("2022_05_TMA_TMB", "receptions", 2.5),
+        ("2022_05_TMA_TMB", "receiving_yards", 25.0),
+        ("2022_04_TMA_TMB", "receptions", None),  # too few stint games: no E, no E_played
+    ):
+        rows.append(
+            base.with_columns(
+                pl.lit(gid_).alias("game_id"),
+                pl.lit(stat).alias("stat"),
+                pl.lit(e, dtype=pl.Float64).alias("e"),
+                pl.lit(0.5).alias("m"),
+                pl.lit(-0.25).alias("g"),
+            )
+        )
+    return pl.concat(rows)
+
+
+def test_season_e_played_computes_each_mu_row_at_its_own_as_of() -> None:
+    hours = load_params().backtest.bt_01_decision_hours_before_kickoff.value
+    weeks_visible = {"2022_04_TMA_TMB": (1, 2, 3), "2022_05_TMA_TMB": (1, 2, 3, 4)}
+    ff = _ep_ff()
+    seen: list[tuple[str, dt.datetime]] = []
+
+    def open_game(game_id: str, as_of: dt.datetime) -> GameInputs:
+        seen.append((game_id, as_of))
+        return GameInputs(ff=ff, games=_ep_games(weeks_visible[game_id]), injuries=_inj([]), week=0)
+
+    plays = _played([("A1", "TMA", f"2022_{w:02d}_TMA_TMB") for w in (1, 2, 3, 4)])
+    out = season_e_played(2022, _ep_schedule(), plays, _ep_mu(), fit=FIT, open_game=open_game)
+    assert [g for g, _ in seen] == ["2022_05_TMA_TMB"]  # game 04's row has no E
+    assert seen[0][1] == dt.datetime(2022, 10, 9, 17, tzinfo=UTC) - dt.timedelta(hours=hours)
+    assert out.schema == pl.Schema(E_PLAYED_SCHEMA)
+    assert out.select("game_id", "stat").rows() == [
+        ("2022_05_TMA_TMB", "receiving_yards"),
+        ("2022_05_TMA_TMB", "receptions"),
+    ]
+    for stat in ("receptions", "receiving_yards"):
+        want = e_played(
+            ff,
+            _ep_games(weeks_visible["2022_05_TMA_TMB"]),
+            plays,
+            target_game_id="2022_05_TMA_TMB",
+            gsis_id="A1",
+            team="TMA",
+            stat=stat,
+            usage_half_life=FIT.usage_half_life,
+        )
+        assert want is not None
+        row = out.filter(pl.col("stat") == stat).row(0, named=True)
+        assert row["e_played"] == want.value
+        assert row["n_played"] == 4 and row["n_no_ff_row"] == 1
+        assert row["n_qualifying_not_played"] == 0
+
+
+def test_season_e_played_skips_games_with_no_e_rows() -> None:
+    opened: list[str] = []
+
+    def open_game(game_id: str, as_of: dt.datetime) -> GameInputs:
+        opened.append(game_id)
+        return GameInputs(ff=_ep_ff(), games=_ep_games((1, 2, 3, 4)), injuries=_inj([]), week=0)
+
+    mu = _ep_mu().filter(pl.col("game_id") == "2022_05_TMA_TMB")
+    plays = _played([("A1", "TMA", f"2022_{w:02d}_TMA_TMB") for w in (1, 2, 4)])
+    season_e_played(2022, _ep_schedule(), plays, mu, fit=FIT, open_game=open_game)
+    assert opened == ["2022_05_TMA_TMB"]
+
+
+def test_with_e_played_sets_mu_to_e_played_plus_m_plus_g() -> None:
+    rows = _ep_mu().filter(pl.col("e").is_not_null())
+    ep = pl.DataFrame(
+        [
+            {
+                "game_id": "2022_05_TMA_TMB",
+                "team": "TMA",
+                "gsis_id": "A1",
+                "stat": s,
+                "e_played": v,
+                "n_played": 4,
+                "n_no_ff_row": 1,
+                "n_qualifying_not_played": 0,
+            }
+            for s, v in (("receptions", 2.0), ("receiving_yards", 20.0))
+        ],
+        schema=E_PLAYED_SCHEMA,
+    )
+    out = with_e_played(rows, ep)
+    got = dict(out.select("stat", "mu").rows())
+    assert got == {"receptions": 2.0 + 0.5 - 0.25, "receiving_yards": 20.0 + 0.5 - 0.25}
+    assert dict(out.select("stat", "e").rows()) == {"receptions": 2.5, "receiving_yards": 25.0}
+    assert out.columns == [*rows.columns, "e_played"]
+
+
+def test_with_e_played_stops_on_a_row_with_no_e_played() -> None:
+    rows = _ep_mu().filter(pl.col("e").is_not_null())
+    with pytest.raises(ValueError, match="PRV-03"):
+        with_e_played(rows, pl.DataFrame(schema=E_PLAYED_SCHEMA))

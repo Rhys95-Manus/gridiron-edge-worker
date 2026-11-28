@@ -426,3 +426,125 @@ def test_missing_efficiency_half_life_loads_as_none_not_a_stop(tmp_path: Path) -
 def test_season_before_the_walk_forward_stops() -> None:
     with pytest.raises(PricerStop):
         load_prv03_fit(2019)
+
+
+# ---- PRV-03 diagnostic (sync #9): E_played over every played stint game ----
+
+from ge.pricer_v0.projection import e_played  # noqa: E402
+
+
+def played(weeks: tuple[int, ...], player: str = "P1", team: str = "TMA") -> pl.DataFrame:
+    return pl.DataFrame(
+        [{"game_id": gid(w), "team": team, "gsis_id": player} for w in weeks],
+        schema={"game_id": pl.Utf8, "team": pl.Utf8, "gsis_id": pl.Utf8},
+    )
+
+
+def run_played(
+    frame: pl.DataFrame,
+    plays: pl.DataFrame,
+    stat: str = "receptions",
+    gms: pl.DataFrame | None = None,
+) -> Any:
+    return e_played(
+        frame,
+        games() if gms is None else gms,
+        plays,
+        target_game_id=TARGET,
+        gsis_id="P1",
+        team="TMA",
+        stat=stat,
+        usage_half_life=H_USAGE,
+    )
+
+
+def test_e_played_counts_a_played_game_with_no_ff_row_as_zero() -> None:
+    # Qualifying weeks 1, 2, 4; week 3 played (a snap) with no ff_opportunity row.
+    rows = [ffrow(gid(w), receptions_exp=x) for w, x in ((1, 1.0), (2, 2.0), (4, 4.0))]
+    got = run_played(ff(rows), played((1, 2, 3, 4)))
+    # games(): g = 0 for week 4 ... g = 3 for week 1.
+    assert got is not None
+    assert got.value == pytest.approx(wmean({3.0: 1.0, 2.0: 2.0, 1.0: 0.0, 0.0: 4.0}, H_USAGE))
+    assert got.n_played == 4
+    assert got.n_no_ff_row == 1
+    assert got.n_qualifying_not_played == 0
+    # E (PRV-03) averages only the qualifying games, so E_played is lower here.
+    e = run(ff(rows)).e
+    assert e == pytest.approx(wmean({3.0: 1.0, 2.0: 2.0, 0.0: 4.0}, H_USAGE))
+    assert got.value < e
+
+
+def test_e_played_uses_the_expected_value_of_a_played_non_qualifying_row() -> None:
+    rows = [ffrow(gid(w), receptions_exp=2.0) for w in (1, 2, 4)]
+    rows.append(ffrow(gid(3), rec_attempt=0.0, rush_attempt=0.0, receptions_exp=0.25))
+    got = run_played(ff(rows), played((1, 2, 3, 4)))
+    assert got is not None
+    assert got.value == pytest.approx(wmean({3.0: 2.0, 2.0: 2.0, 1.0: 0.25, 0.0: 2.0}, H_USAGE))
+    assert got.n_no_ff_row == 0
+
+
+def test_e_played_null_expected_value_counts_as_zero() -> None:
+    rows = [ffrow(gid(w), receptions_exp=2.0) for w in (1, 2, 3)]
+    rows.append(ffrow(gid(4), receptions_exp=None))
+    got = run_played(ff(rows), played((1, 2, 3, 4)))
+    assert got is not None
+    assert got.value == pytest.approx(wmean({3.0: 2.0, 2.0: 2.0, 1.0: 2.0, 0.0: 0.0}, H_USAGE))
+
+
+def test_e_played_equals_e_when_every_played_game_qualifies() -> None:
+    rows = [ffrow(gid(w), receptions_exp=float(w)) for w in (1, 2, 3, 4)]
+    for stat in ("receptions", "receiving_yards", "rushing_yards"):
+        got = run_played(ff(rows), played((1, 2, 3, 4)), stat=stat)
+        assert got is not None
+        assert got.value == pytest.approx(run(ff(rows), stat=stat).e)
+
+
+def test_e_played_still_needs_three_qualifying_games() -> None:
+    # Two qualifying games and two played games with no row: 4 played, 2 qualifying.
+    rows = [ffrow(gid(w)) for w in (1, 2)]
+    assert run_played(ff(rows), played((1, 2, 3, 4))) is None
+
+
+def test_e_played_reads_only_the_stint_before_the_target_game() -> None:
+    rows = [ffrow(gid(w), receptions_exp=2.0) for w in (1, 2, 3)]
+    plays = pl.concat(
+        [
+            played((1, 2, 3)),
+            played((4,), team="TMB"),  # another team's game: not this stint
+            played((5,)),  # the target game itself
+            played((6,)),  # not a visible team game at as_of (no g)
+            pl.DataFrame(
+                [{"game_id": gid(1, SEASON - 1), "team": "TMA", "gsis_id": "P1"}],
+                schema={"game_id": pl.Utf8, "team": pl.Utf8, "gsis_id": pl.Utf8},
+            ),  # an earlier season
+            played((4,), player="P2"),  # another player
+        ]
+    )
+    got = run_played(ff(rows), plays)
+    assert got is not None
+    assert got.n_played == 3
+    assert got.value == pytest.approx(2.0)
+
+
+def test_e_played_counts_qualifying_games_missing_from_played() -> None:
+    rows = [ffrow(gid(w), receptions_exp=2.0) for w in (1, 2, 3, 4)]
+    got = run_played(ff(rows), played((1, 2, 3)))
+    assert got is not None
+    assert got.n_qualifying_not_played == 1
+    assert got.n_played == 3
+    assert got.value == pytest.approx(2.0)
+
+
+def test_e_played_takes_the_stint_teams_ff_row() -> None:
+    rows = [ffrow(gid(w), receptions_exp=2.0) for w in (1, 2, 3)]
+    rows.append(ffrow(gid(4), team="TMB", receptions_exp=9.0))  # row for another team
+    got = run_played(ff(rows), played((1, 2, 3, 4)))
+    assert got is not None
+    assert got.n_no_ff_row == 1
+    assert got.value == pytest.approx(wmean({3.0: 2.0, 2.0: 2.0, 1.0: 2.0, 0.0: 0.0}, H_USAGE))
+
+
+def test_e_played_stops_when_no_played_game_is_left() -> None:
+    rows = [ffrow(gid(w)) for w in (1, 2, 3)]
+    with pytest.raises(ValueError, match="PRV-03"):
+        run_played(ff(rows), played(()))

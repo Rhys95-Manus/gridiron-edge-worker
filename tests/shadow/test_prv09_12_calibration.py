@@ -14,6 +14,7 @@ from ge.config import load_params
 from ge.pricer_v0.calibration import (
     clustered_bin_se,
     log_loss,
+    pair_filter_counts,
     pair_rows,
     prv11,
     recalibration,
@@ -86,18 +87,63 @@ def test_pair_rows_expand_each_player_game_over_the_strikes() -> None:
     assert out["cluster"].n_unique() == 2
 
 
-def test_scored_pairs_use_the_poisson_filter_and_need_every_candidate() -> None:
+def test_scored_pairs_need_every_candidate_priced_and_within_the_range() -> None:
+    # PRV-10 (sync #9): "a pair is scored only when every candidate for the stat prices it and
+    # gives 0.03 <= p <= 0.97"; the yards Poisson baseline is not a candidate, so its p does not
+    # filter.
     lo, hi = PV0.prv_09_min_scored_p.value, PV0.prv_09_max_scored_p.value
     df = pl.DataFrame(
         {
-            "p_poisson": [lo, hi, lo - 1e-9, hi + 1e-9, 0.5, 0.5],
-            "p_a": [0.01, 0.99, 0.5, 0.5, 0.5, None],
-            "y": [0, 1, 0, 1, 1, 1],
-            "cluster": ["c1", "c1", "c2", "c2", "c3", "c3"],
+            "p_poisson": [0.001, 0.999, 0.5, 0.5, 0.5, 0.5, 0.5],
+            "p_a": [lo, hi, lo - 1e-9, 0.5, 0.5, None, 0.5],
+            "p_b": [0.5, 0.5, 0.5, hi + 1e-9, 0.5, 0.5, None],
+            "y": [0, 1, 0, 1, 1, 1, 0],
+            "cluster": ["c1", "c1", "c2", "c2", "c3", "c3", "c4"],
         }
     )
-    out = scored_pairs(df, ("a",))
-    assert out["p_poisson"].to_list() == [lo, hi, 0.5]
+    out = scored_pairs(df, ("a", "b"))
+    assert out["p_a"].to_list() == [lo, hi, 0.5]
+    assert out["p_poisson"].to_list() == [0.001, 0.999, 0.5]
+
+
+def test_scored_pairs_filter_on_poisson_when_it_is_a_candidate() -> None:
+    lo = PV0.prv_09_min_scored_p.value
+    df = pl.DataFrame(
+        {
+            "p_poisson": [lo - 1e-9, 0.5],
+            "p_negative_binomial": [0.5, 0.5],
+            "y": [0, 1],
+            "cluster": ["c1", "c2"],
+        }
+    )
+    out = scored_pairs(df, ("poisson", "negative_binomial"))
+    assert out["cluster"].to_list() == ["c2"]
+
+
+def test_pair_filter_counts_dropped_pairs_per_candidate() -> None:
+    lo, hi = PV0.prv_09_min_scored_p.value, PV0.prv_09_max_scored_p.value
+    df = pl.DataFrame(
+        {
+            "p_poisson": [0.5] * 6,
+            "p_a": [0.5, None, None, 0.01, 0.5, 0.5],
+            "p_b": [0.5, 0.5, None, 0.5, 0.99, None],
+            "y": [1] * 6,
+            "cluster": ["c1", "c2", "c3", "c4", "c5", "c6"],
+            "group": ["WR", "QB", "QB", "WR", "WR", "TE"],
+        }
+    )
+    got = pair_filter_counts(df, ("a", "b"))
+    assert got == {
+        "pairs_total": 6,
+        "pairs_unpriced": 3,
+        "unpriced_by_family": {"a": 2, "b": 2},
+        "unpriced_by_group": {"QB": 2, "TE": 1},
+        "pairs_priced": 3,
+        "pairs_out_of_range": 2,
+        "out_of_range_by_family": {"a": 1, "b": 1},
+        "pairs_scored": 1,
+    }
+    assert lo < 0.5 < hi
 
 
 def test_selection_table_sums_log_loss_per_candidate() -> None:

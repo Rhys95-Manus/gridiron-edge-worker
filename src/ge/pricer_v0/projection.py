@@ -269,3 +269,85 @@ def project(
     mu = e + m + g
     reason = PricerUnpriced.MU_NOT_POSITIVE if mu <= 0 else None
     return result(reason, e=e, m=m, g=g, g_n_eff=n_eff, mu=mu, carries_mean=carries)
+
+
+# ---- PRV-03 diagnostic (sync #9): E_played ----
+
+
+@dataclass(frozen=True)
+class EPlayed:
+    """PRV-03 diagnostic E_played and the games behind it: n_played stint games played before
+    the target game, n_no_ff_row of them with no stint ff_opportunity row (counted as 0), and
+    n_qualifying_not_played qualifying games that are not in the played set (not counted)."""
+
+    value: float
+    n_played: int
+    n_no_ff_row: int
+    n_qualifying_not_played: int
+
+
+def e_played(
+    ff: pl.DataFrame,
+    games: pl.DataFrame,
+    played: pl.DataFrame,
+    *,
+    target_game_id: str,
+    gsis_id: str,
+    team: str,
+    stat: str,
+    usage_half_life: float,
+) -> EPlayed | None:
+    """PRV-03 (sync #9): "Diagnostic only, not used for pricing: E_played is E computed over
+    every game the player played in the stint (an offensive snap or an opportunity, as PRV-10
+    defines played), counting a played game with no ff_opportunity row as 0, with the same g and
+    weights as E; the 3-game minimum still counts qualifying games."
+
+    `played` holds PRV-10's played player-games (game_id, team, gsis_id). A played stint game is
+    one of the target season's games for `team`, before the target game, that is a visible team
+    game at as_of (it has a g in `games`). Its value is the expected value on the player's
+    ff_opportunity row for `team` that game (a null counts as 0), or 0 with no such row. None
+    when the player has fewer than 3 qualifying prior stint games (PRV-03's minimum)."""
+    if stat not in PRV_STATS:
+        raise ValueError(f"{SPEC_ID}: stat {stat!r} is not one of {PRV_STATS}")
+    _, expected_cols = STATS[stat]
+    season = int(target_game_id.split("_", 1)[0])
+    team_games = games.filter(pl.col("team") == team).select("game_id", "g")
+    mine = _season_rows(ff, season).filter(
+        (pl.col("player_id") == gsis_id)
+        & (pl.col("posteam") == team)
+        & (pl.col("game_id") != target_game_id)
+    )
+    if mine["game_id"].n_unique() != mine.height:
+        raise ValueError(f"{SPEC_ID}: {gsis_id} has two ff_opportunity rows for one game")
+    qual, _ = qualifying(mine)
+    qual = qual.join(team_games, on="game_id", how="inner")
+    if qual.height < load_params().pricer_v0.prv_03_min_prior_games_in_stint.value:
+        return None
+    stint = (
+        _season_rows(played, season)
+        .filter(
+            (pl.col("gsis_id") == gsis_id)
+            & (pl.col("team") == team)
+            & (pl.col("game_id") != target_game_id)
+        )
+        .select("game_id")
+        .unique()
+        .join(team_games, on="game_id", how="inner")
+        .sort("g", "game_id")
+    )
+    values = {str(r["game_id"]): _total(r, expected_cols) for r in mine.iter_rows(named=True)}
+    records = list(stint.iter_rows(named=True))
+    if not records:
+        raise ValueError(
+            f"{SPEC_ID}: {gsis_id} has {qual.height} qualifying stint games but no played game"
+        )
+    w = [0.5 ** (float(r["g"]) / usage_half_life) for r in records]
+    xs = [values.get(str(r["game_id"]), 0.0) for r in records]
+    value = math.fsum(wi * xi for wi, xi in zip(w, xs, strict=True)) / math.fsum(w)
+    played_ids = set(stint["game_id"].to_list())
+    return EPlayed(
+        value=value,
+        n_played=len(records),
+        n_no_ff_row=sum(1 for r in records if str(r["game_id"]) not in values),
+        n_qualifying_not_played=sum(1 for g in qual["game_id"].to_list() if g not in played_ids),
+    )

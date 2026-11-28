@@ -583,3 +583,124 @@ def shadow_verify_cmd(shadow_version: ShadowVersion = DEFAULT_SHADOW_VERSION) ->
 
 if __name__ == "__main__":
     app()
+
+
+# ---- pricer v0 evaluation (PRV-10/PRV-11; 2021-2024 only) ----
+
+pricer = typer.Typer(
+    help="Pricer v0 walk-forward evaluation (PRV-10, PRV-11). Reads 2021-2024 only.",
+    no_args_is_help=True,
+)
+app.add_typer(pricer, name="pricer-v0")
+
+
+@pricer.command("e-played")
+def pricer_e_played_cmd(
+    season: Annotated[int, typer.Option(help="Season year, 2021 to 2024.")],
+) -> None:
+    """PRV-03 diagnostic: E_played for one season's derived mu rows, written to
+    data/pricer_v0/e_played/season=<S>.parquet (gitignored; never config)."""
+    import time
+
+    import polars as pl
+
+    from ge.pricer_v0.evaluation import PRICER_DATA
+    from ge.pricer_v0.projection import load_prv03_fit
+    from ge.pricer_v0.training import pricer_window, read_schedule, season_e_played
+
+    pricer_window("live").check_read(season)
+    t0 = time.perf_counter()
+    mu = pl.read_parquet(PRICER_DATA / "mu" / f"season={season}.parquet")
+    labels = pl.read_parquet(PRICER_DATA / "labels" / f"season={season}.parquet")
+    fit = load_prv03_fit(season)
+    ep = season_e_played(
+        season,
+        read_schedule(season),
+        labels.select("game_id", "team", "gsis_id"),
+        mu,
+        fit=fit,
+    )
+    dest = PRICER_DATA / "e_played" / f"season={season}.parquet"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    ep.write_parquet(dest)
+    print(
+        f"e-played {season} ({fit.window}): {ep.height} rows, "
+        f"{ep.filter(pl.col('n_no_ff_row') > 0).height} with a played game with no ff row, "
+        f"{int(ep['n_qualifying_not_played'].sum())} qualifying games not in played, "
+        f"{time.perf_counter() - t0:.1f}s -> {dest}"
+    )
+    print(ATTRIBUTION)
+
+
+@pricer.command("evaluate")
+def pricer_evaluate_cmd(
+    out: Annotated[Path, typer.Option(help="Output folder (refused under config/ or stores).")],
+    wilson_level: Annotated[
+        float, typer.Option(help="Confidence level of the Wilson interval shown per bin.")
+    ],
+    with_e_played: Annotated[
+        bool, typer.Option(help="Also report mu = E_played + m + G (PRV-03 diagnostic).")
+    ] = False,
+    shadow_version: ShadowVersion = DEFAULT_SHADOW_VERSION,
+) -> None:
+    """PRV-10 walk-forward 2022-2024: selection and PRV-11 on the committed pv0 window fits,
+    plus the PRV-03 comparisons. Writes results.json and the pair tables to --out only."""
+    import json
+    import time
+    from collections.abc import Mapping, Sequence
+
+    import polars as pl
+    from scipy import stats as sps
+
+    from ge.pricer_v0.evaluation import (
+        PRICER_DATA,
+        check_out_dir,
+        load_e_played,
+        load_rows,
+        run_evaluation,
+        scored_seasons,
+    )
+    from ge.pricer_v0.fitting import WindowFit, fit_window, read_fit_file
+    from ge.pricer_v0.training import pricer_window, read_window_frames, yards_pools
+
+    dest = check_out_dir(out)
+    t0 = time.perf_counter()
+    seasons = pricer_window("live").seasons
+    rows = load_rows(PRICER_DATA, seasons)
+    fits = {f"S{s}": read_fit_file(f"S{s}") for s in scored_seasons()}
+    pools = {}
+    for w in fits:
+        win = pricer_window(w)
+        pbp, ff = read_window_frames(win)
+        pools[w] = yards_pools(pbp, ff, win)
+        del pbp, ff
+    e_played = load_e_played(PRICER_DATA, seasons) if with_e_played else None
+
+    def refit(
+        w: str, by_stat: Mapping[str, pl.DataFrame], families: Mapping[str, Sequence[str]]
+    ) -> WindowFit:
+        return fit_window(pricer_window(w), by_stat, pools[w], families=families)
+
+    keep: dict[str, pl.DataFrame] = {}
+    res = run_evaluation(
+        rows,
+        fits=fits,
+        pools=pools,
+        refit=refit,
+        model_version=shadow_version,
+        z_report=float(sps.norm.ppf(0.5 + wilson_level / 2)),
+        e_played=e_played,
+        on_step=lambda m: print(f"[{time.perf_counter() - t0:7.1f}s] {m}", flush=True),
+        keep_pairs=keep,
+    )
+    res["model_version"] = shadow_version
+    res["wilson_level"] = wilson_level
+    res["runtime_s"] = round(time.perf_counter() - t0, 1)
+    dest.mkdir(parents=True, exist_ok=True)
+    for name, pairs in keep.items():
+        pairs.write_parquet(dest / f"pairs_{name}.parquet")
+    (dest / "results.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
+    for stat, r in res["main"].items():
+        print(f"{stat}: winner {r['winner']}, PRV-11 {'PASS' if r['prv11']['passed'] else 'FAIL'}")
+    print(f"done {res['runtime_s']}s -> {dest / 'results.json'}")
+    print(ATTRIBUTION)

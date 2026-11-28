@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import math
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -276,11 +276,29 @@ def _col(df: pl.DataFrame, name: str) -> Arr:
     return df[name].cast(pl.Float64).to_numpy()
 
 
-def fit_window(window: Window, rows: Mapping[str, pl.DataFrame], pools: YardsPools) -> WindowFit:
+def fit_window(
+    window: Window,
+    rows: Mapping[str, pl.DataFrame],
+    pools: YardsPools,
+    *,
+    families: Mapping[str, Sequence[str]] | None = None,
+) -> WindowFit:
     """PRV-04 to PRV-06 fits for `window` from each stat's training rows (training_rows of the
-    window's seasons: group, mu, actual, carries_mean, carries) and the window's yard pools."""
+    window's seasons: group, mu, actual, carries_mean, carries) and the window's yard pools.
+    With `families` (stat -> family names from FAMILIES), only those families are fitted, as the
+    PRV-03 comparison's "the winning family is refitted per window" needs; by default every
+    family is."""
     if pools.window != window.name:
         raise ValueError(f"PRV-10: pools are for {pools.window}, not {window.name}")
+    if families is not None:
+        for stat, fams in families.items():
+            bad = [f for f in fams if f not in FAMILIES.get(stat, ())]
+            if bad:
+                raise ValueError(f"PRV-10: {bad} are not {stat} families")
+
+    def want(stat: str, family: str) -> bool:
+        return families is None or family in families.get(stat, ())
+
     min_n = _min_n()
     nb: dict[str, float] = {}
     carries: dict[str, float] = {}
@@ -311,7 +329,7 @@ def fit_window(window: Window, rows: Mapping[str, pl.DataFrame], pools: YardsPoo
             (str(g), part) for (g,), part in df.sort("group").group_by("group", maintain_order=True)
         ]
 
-    for g, part in groups("receptions"):
+    for g, part in groups("receptions") if want("receptions", "negative_binomial") else []:
         k = nb_key(g)
         if too_few((k,), part.height):
             continue
@@ -325,7 +343,7 @@ def fit_window(window: Window, rows: Mapping[str, pl.DataFrame], pools: YardsPoo
     for g, part in groups("receiving_yards"):
         mu, y = _col(part, "mu"), _col(part, "actual")
         k_comp = per_reception_mean_key(g)
-        if not too_few((k_comp,), part.height):
+        if want("receiving_yards", "compound") and not too_few((k_comp,), part.height):
             pool = pools.per_reception.get(g, ())
             if not pool:
                 missing[k_comp] = "empty per-reception yard pool"
@@ -333,7 +351,7 @@ def fit_window(window: Window, rows: Mapping[str, pl.DataFrame], pools: YardsPoo
                 comp_rec[g] = math.fsum(pool) / len(pool)
                 n[k_comp] = part.height
         k_h = hurdle_keys(g)
-        if not too_few(k_h, part.height):
+        if want("receiving_yards", "hurdle_gamma") and not too_few(k_h, part.height):
             h = hurdle_gamma_mle(y, mu)
             if isinstance(h, NotFitted):
                 not_fitted(k_h, h)
@@ -341,7 +359,7 @@ def fit_window(window: Window, rows: Mapping[str, pl.DataFrame], pools: YardsPoo
                 hurdle[g] = HurdleGamma(alpha=h[0], zero_mass=h[1])
                 n.update(dict.fromkeys(k_h, part.height))
         k_e = tuple(edge_key("receiving_yards", g, i) for i in range(_DECILE_LEVELS.size))
-        if not too_few(k_e, part.height):
+        if want("receiving_yards", "empirical_ratio") and not too_few(k_e, part.height):
             emp[("receiving_yards", g)] = empirical_ratio_fit(mu, y, "PRV-05")
             n.update(dict.fromkeys(k_e, int(np.sum(mu > 0))))
 
@@ -349,7 +367,7 @@ def fit_window(window: Window, rows: Mapping[str, pl.DataFrame], pools: YardsPoo
         mu, y = _col(part, "mu"), _col(part, "actual")
         k_c = (carries_key(g), per_carry_mean_key(g))
         usable = part.filter(pl.col("carries_mean") > 0)
-        if not too_few(k_c, usable.height):
+        if want("rushing_yards", "compound") and not too_few(k_c, usable.height):
             pool = pools.per_carry.get(g, ())
             r = nb_size_mle(_col(usable, "carries"), _col(usable, "carries_mean"))
             if not pool:
@@ -361,7 +379,7 @@ def fit_window(window: Window, rows: Mapping[str, pl.DataFrame], pools: YardsPoo
                 comp_rush[g] = math.fsum(pool) / len(pool)
                 n.update(dict.fromkeys(k_c, usable.height))
         k_s = shifted_keys(g)
-        if not too_few(k_s, part.height):
+        if want("rushing_yards", "shifted_gamma") and not too_few(k_s, part.height):
             s = shifted_gamma_mle(y, mu)
             if isinstance(s, NotFitted):
                 not_fitted(k_s, s)
@@ -369,7 +387,7 @@ def fit_window(window: Window, rows: Mapping[str, pl.DataFrame], pools: YardsPoo
                 shifted[g] = ShiftedGamma(alpha=s[0], shift=s[1])
                 n.update(dict.fromkeys(k_s, part.height))
         k_e = tuple(edge_key("rushing_yards", g, i) for i in range(_DECILE_LEVELS.size))
-        if not too_few(k_e, part.height):
+        if want("rushing_yards", "empirical_ratio") and not too_few(k_e, part.height):
             emp[("rushing_yards", g)] = empirical_ratio_fit(mu, y, "PRV-06")
             n.update(dict.fromkeys(k_e, int(np.sum(mu > 0))))
 

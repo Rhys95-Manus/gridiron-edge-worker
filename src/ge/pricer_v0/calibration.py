@@ -7,8 +7,14 @@ every 10 to 180. Only pairs with 0.03 ≤ p ≤ 0.97 are scored."
 
 PRV-10 (sync #8): "For each stat, the selected family is the candidate with the lowest log loss
 summed over the 2022-2024 walk-forward pairs on the PRV-09 strike grid, with p clipped per
-PRV-12. For selection and for PRV-11, the 0.03 ≤ p ≤ 0.97 filter uses the Poisson baseline's
-p, so every candidate is scored on the same pairs."
+PRV-12." Sync #9: "For selection and for PRV-11, a pair is scored only when every candidate for
+the stat prices it and gives 0.03 ≤ p ≤ 0.97, so every candidate is scored on the same pairs;
+pairs a candidate cannot price are dropped for every candidate and counted in the report. For
+receiving yards and rushing yards, the Poisson baseline is Poisson with mean equal to the
+player's PRV-03 μ for the stat, read with P(Y ≥ X)." and "Calibration-in-the-large is the mean
+outcome minus the mean p over the scored pairs. The recalibration slope and intercept come from
+a logistic regression of the outcome on logit(p clipped per PRV-12), with CR0 standard errors
+clustered by player-game."
 
 PRV-11: "Calibration uses 10 equal-width probability bins. At least 1,000 scored pairs and at
 least 50 per bin used. Logistic recalibration slope between 0.85 and 1.15. Absolute
@@ -19,11 +25,7 @@ worse than the Poisson baseline's."
 PRV-12: "For scoring only, p is clipped to [ε, 1 - ε] with ε = 1e-6; logged probabilities are
 not clipped."
 
-Rulings 2026-11-27 (session 7b): the yards stats' Poisson baseline is Poisson(μ) on yards; a pair
-is scored only when every candidate prices it and the Poisson p passes the filter;
-calibration-in-the-large is mean(y) - mean(p); the recalibration slope and intercept come from
-a logistic regression of y on logit(p clipped per PRV-12), with standard errors clustered by
-player-game (CR0 sandwich, no small-sample factor).
+The CR0 sandwich has no small-sample factor.
 """
 
 from __future__ import annotations
@@ -128,15 +130,46 @@ def pair_rows(
     return out.with_columns(cols)
 
 
-def scored_pairs(pairs: pl.DataFrame, families: Sequence[str]) -> pl.DataFrame:
-    """PRV-09/PRV-10: pairs whose Poisson-baseline p is within [0.03, 0.97] and that every
-    candidate prices (ruling 2026-11-27)."""
+def _in_range(family: str) -> pl.Expr:
     pv = _pv0()
     lo, hi = float(pv.prv_09_min_scored_p.value), float(pv.prv_09_max_scored_p.value)
-    keep = pl.col("p_poisson").is_between(lo, hi, closed="both")
+    return pl.col(f"p_{family}").is_between(lo, hi, closed="both")
+
+
+def scored_pairs(pairs: pl.DataFrame, families: Sequence[str]) -> pl.DataFrame:
+    """PRV-10 (sync #9): the pairs that every candidate in `families` prices with
+    0.03 ≤ p ≤ 0.97. The yards Poisson baseline is not a candidate and does not filter; for
+    receptions Poisson is a candidate and is passed in `families`."""
+    keep = pl.lit(True)
     for f in families:
-        keep = keep & pl.col(f"p_{f}").is_not_null()
+        keep = keep & pl.col(f"p_{f}").is_not_null() & _in_range(f)
     return pairs.filter(keep)
+
+
+def pair_filter_counts(pairs: pl.DataFrame, families: Sequence[str]) -> dict[str, Any]:
+    """PRV-10 (sync #9): "pairs a candidate cannot price are dropped for every candidate and
+    counted in the report". Counts the pairs some candidate cannot price (per family and per
+    position group), the priced pairs some candidate puts outside 0.03-0.97 (per family), and
+    the pairs scored."""
+    unpriced = pl.lit(False)
+    for f in families:
+        unpriced = unpriced | pl.col(f"p_{f}").is_null()
+    lost = pairs.filter(unpriced)
+    priced = pairs.filter(~unpriced)
+    out_any = pl.lit(False)
+    for f in families:
+        out_any = out_any | ~_in_range(f)
+    by_group = lost.group_by("group").len().sort("group") if "group" in pairs.columns else None
+    return {
+        "pairs_total": pairs.height,
+        "pairs_unpriced": lost.height,
+        "unpriced_by_family": {f: int(pairs[f"p_{f}"].null_count()) for f in families},
+        "unpriced_by_group": {} if by_group is None else dict(by_group.rows()),
+        "pairs_priced": priced.height,
+        "pairs_out_of_range": priced.filter(out_any).height,
+        "out_of_range_by_family": {f: priced.filter(~_in_range(f)).height for f in families},
+        "pairs_scored": scored_pairs(pairs, families).height,
+    }
 
 
 def selection_table(pairs: pl.DataFrame, families: Sequence[str]) -> pl.DataFrame:
