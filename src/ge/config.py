@@ -435,6 +435,8 @@ class PricerV0(_Group):
     prv_01_strike_offset: Param
     prv_03_min_prior_games_in_stint: Param
     prv_min_player_games_per_position_group: Param
+    prv_nb_size_search_min: Param
+    prv_nb_size_search_max: Param
     prv_07_continuity_offset: Param
     prv_07_monte_carlo_draws: Param
     prv_07_round_half_up_offset: Param

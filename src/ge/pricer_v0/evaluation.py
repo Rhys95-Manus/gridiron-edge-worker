@@ -1,5 +1,5 @@
 """PRV-10 walk-forward evaluation for pricer v0: pairs per scored season, family selection and
-PRV-11 on the sync #9 pair filter, and the PRV-03 comparisons (μ = E alone, μ = E_played + m + G).
+PRV-11 on the sync #9 pair filter, and the PRV-03 comparison (μ = E alone).
 
 PRV-10: "Walk-forward: season S (2022, 2023, 2024) is scored with distribution parameters fitted
 on 2021 to S - 1". "For each stat, the selected family is the candidate with the lowest log loss
@@ -12,11 +12,8 @@ comparison, the winning family is refitted per window on μ = E, scored on the s
 with E > 0, on pairs where its own p is within 0.03-0.97, with Poisson(E) as its Brier
 baseline."
 
-PRV-03 (sync #9): "Calibration reports μ = E_played + m + G beside μ = E + m + G for every
-stat." The E_played comparison here follows the E-alone rule: the winning family is refitted per
-window on μ = E_played + m + G, scored on the same player-games with that μ > 0, on pairs where
-its own p is within 0.03-0.97, with Poisson(μ) as its Brier baseline. E_played is diagnostic
-only and never reaches pricing or config.
+Sync #10 (2026-11-28): E_played replaced the qualifying-game set for E, so the separate
+E_played comparison is gone; E in the derived mu tables is the played-game E.
 
 Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via
 nflverse; data license not stated by the source.
@@ -43,13 +40,13 @@ from ge.pricer_v0.calibration import (
 )
 from ge.pricer_v0.fitting import FAMILIES, WindowFit
 from ge.pricer_v0.projection import PRV_STATS
-from ge.pricer_v0.training import YardsPools, training_rows, with_e_played
+from ge.pricer_v0.training import YardsPools, training_rows
 
 SPEC_ID = "PRV-10"
 RowsBySeason = Mapping[tuple[int, str], pl.DataFrame]
 Refit = Callable[[str, Mapping[str, pl.DataFrame], Mapping[str, Sequence[str]]], WindowFit]
 _PAIR_KEY = ["cluster", "strike"]
-# Derived pricer v0 tables (season_mu, season_labels, season_e_played); gitignored, never data/raw.
+# Derived pricer v0 tables (season_mu, season_labels); gitignored, never data/raw.
 PRICER_DATA = REPO_ROOT / "data" / "pricer_v0"
 _REFUSED_OUT = (REPO_ROOT / "config", REPO_ROOT / "data" / "raw", REPO_ROOT / "data" / "shadow")
 
@@ -81,11 +78,6 @@ def load_rows(root: Path, seasons: Sequence[int]) -> dict[tuple[int, str], pl.Da
         for stat in PRV_STATS:
             out[(s, stat)] = training_rows(mu, labels, stat)
     return out
-
-
-def load_e_played(root: Path, seasons: Sequence[int]) -> dict[int, pl.DataFrame]:
-    """The derived season_e_played tables under `root`, per season."""
-    return {s: pl.read_parquet(_season_file(root, "e_played", s)) for s in seasons}
 
 
 def scored_seasons() -> tuple[int, ...]:
@@ -223,14 +215,6 @@ def e_alone_rows(rows: pl.DataFrame) -> tuple[pl.DataFrame, int]:
     return out, rows.height - out.height
 
 
-def e_played_rows(rows: pl.DataFrame, ep: pl.DataFrame) -> tuple[pl.DataFrame, int]:
-    """PRV-03 diagnostic: the same player-games with μ = E_played + m + G > 0; also how many
-    rows were left out for μ ≤ 0."""
-    full = with_e_played(rows, ep)
-    out = full.filter(pl.col("mu") > 0)
-    return out, full.height - out.height
-
-
 def _score_all(
     rows: RowsBySeason,
     stat: str,
@@ -294,14 +278,12 @@ def run_evaluation(
     refit: Refit,
     model_version: str,
     z_report: float,
-    e_played: Mapping[int, pl.DataFrame] | None = None,
     on_step: Callable[[str], None] | None = None,
     keep_pairs: dict[str, pl.DataFrame] | None = None,
 ) -> dict[str, Any]:
     """PRV-10 walk-forward evaluation of every stat on μ = E + m + G (`rows` are training_rows
     per (season, stat) for the window seasons and the scored seasons; `fits` the S<S> window
-    fits), then the PRV-03 comparisons: μ = E alone, and μ = E_played + m + G when `e_played`
-    (season -> season_e_played frame) is given. Each comparison refits per window with `refit`
+    fits), then the PRV-03 comparison μ = E alone. The comparison refits per window with `refit`
     and scores the main winner on its own in-range pairs, with a head-to-head log loss against
     the main winner on the pairs both price in range. Only the winning families are refitted
     ("the winning family is refitted per window"). `keep_pairs`, when given, receives each
@@ -339,13 +321,6 @@ def run_evaluation(
         e_rows[key], n = e_alone_rows(r)
         dropped.setdefault("e_alone", {})[f"{key[0]}/{key[1]}"] = n
     variants["e_alone"] = e_rows
-    if e_played is not None:
-        p_rows: dict[tuple[int, str], pl.DataFrame] = {}
-        for key, r in rows.items():
-            p_rows[key], n = e_played_rows(r, e_played[key[0]])
-            dropped.setdefault("e_played", {})[f"{key[0]}/{key[1]}"] = n
-        variants["e_played"] = p_rows
-        out["e_played"] = {}
     out["variant_rows_dropped"] = dropped
 
     for name, vrows in variants.items():

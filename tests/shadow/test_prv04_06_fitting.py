@@ -5,6 +5,7 @@ from fixed seeds."""
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 from pathlib import Path
 
@@ -15,14 +16,18 @@ from scipy import special as spf
 from scipy import stats as sps
 
 from ge.config import FittedFile, _check_fitted, _read_yaml, load_params
+from ge.pricer_v0 import fitting
 from ge.pricer_v0.distributions import EmpiricalRatio
 from ge.pricer_v0.fitting import (
     FIT_VERSION,
     NotFitted,
+    carries_key,
     empirical_ratio_fit,
     fit_window,
     hurdle_gamma_mle,
+    nb_key,
     nb_size_mle,
+    per_carry_mean_key,
     read_fit_file,
     shifted_gamma_mle,
     write_fit_file,
@@ -30,6 +35,7 @@ from ge.pricer_v0.fitting import (
 from ge.pricer_v0.training import YardsPools, pricer_window
 
 MIN_N = int(load_params().pricer_v0.prv_min_player_games_per_position_group.value)
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def _nb_ll(y: np.ndarray, mu: np.ndarray, r: float) -> float:
@@ -65,6 +71,80 @@ def test_nb_size_with_no_over_dispersion_is_not_fitted() -> None:
     got = nb_size_mle(y, mu)
     assert isinstance(got, NotFitted)
     assert "over-dispersed" in got.reason
+
+
+NB_MIN = float(load_params().pricer_v0.prv_nb_size_search_min.value)
+NB_MAX = float(load_params().pricer_v0.prv_nb_size_search_max.value)
+
+
+def test_nb_size_search_bounds_are_the_spec_values() -> None:
+    # Sync #10: "a bounded one-dimensional search on log r over [1e-3, 1e4]".
+    assert (NB_MIN, NB_MAX) == (1e-3, 1e4)
+
+
+def test_nb_size_is_a_bounded_search_on_log_r(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+    real = fitting.optimize.minimize_scalar
+
+    def spy(*args: object, **kw: object) -> object:
+        seen.update(kw)
+        return real(*args, **kw)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(fitting.optimize, "minimize_scalar", spy)
+    rng = np.random.default_rng(3)
+    mu = rng.uniform(1.0, 8.0, 2000)
+    y = rng.negative_binomial(4.0, 4.0 / (4.0 + mu)).astype(float)
+    r = nb_size_mle(y, mu)
+    assert isinstance(r, float)
+    assert seen["method"] == "bounded"
+    assert seen["bounds"] == (math.log(NB_MIN), math.log(NB_MAX))
+    assert NB_MIN <= r <= NB_MAX
+
+
+def test_nb_size_that_does_not_converge_is_not_fitted(monkeypatch: pytest.MonkeyPatch) -> None:
+    from scipy.optimize import OptimizeResult
+
+    def fails(*args: object, **kw: object) -> OptimizeResult:
+        return OptimizeResult(x=0.0, success=False, message="Maximum number of function calls")
+
+    monkeypatch.setattr(fitting.optimize, "minimize_scalar", fails)
+    rng = np.random.default_rng(3)
+    mu = rng.uniform(1.0, 8.0, 2000)
+    y = rng.negative_binomial(4.0, 4.0 / (4.0 + mu)).astype(float)
+    got = nb_size_mle(y, mu)
+    assert isinstance(got, NotFitted)
+    assert "did not converge" in got.reason and "Maximum number" in got.reason
+
+
+def test_nb_size_fits_the_session_7c_s2024_rb_carries_case() -> None:
+    # The rows on which BFGS stopped in session 7C ("precision loss"); fixture from real data.
+    fx = json.loads((FIXTURES / "prv06_carries_nb_s2024_rb_7c.json").read_text(encoding="utf-8"))
+    y, mu = np.asarray(fx["carries"]), np.asarray(fx["carries_mean"])
+    assert y.size == mu.size == fx["n"] == 3369
+    r = nb_size_mle(y, mu)
+    assert isinstance(r, float)
+    assert NB_MIN < r < NB_MAX
+    best = _nb_ll(y, mu, r)
+    assert best >= _nb_ll(y, mu, r * 1.001) and best >= _nb_ll(y, mu, r / 1.001)
+    grid = np.exp(np.linspace(math.log(NB_MIN), math.log(NB_MAX), 401))
+    assert best >= max(_nb_ll(y, mu, float(g)) for g in grid) - 1e-6
+
+
+def test_fit_window_marks_a_non_converged_nb_group_not_fitted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from scipy.optimize import OptimizeResult
+
+    def fails(*args: object, **kw: object) -> OptimizeResult:
+        return OptimizeResult(x=0.0, success=False, message="no convergence")
+
+    monkeypatch.setattr(fitting.optimize, "minimize_scalar", fails)
+    f = _window_fit(MIN_N)
+    assert not f.nb_size and not f.carries_size and not f.compound_per_carry_mean
+    for g in GROUPS:
+        for key in (nb_key(g), carries_key(g), per_carry_mean_key(g)):
+            assert "did not converge" in f.missing[key], key
+    assert set(f.hurdle) == set(GROUPS)  # other families are untouched
 
 
 # ---- hurdle gamma (PRV-05), interval likelihood ----

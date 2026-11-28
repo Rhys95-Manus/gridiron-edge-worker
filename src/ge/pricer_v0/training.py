@@ -190,6 +190,8 @@ MU_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "gsis_id": pl.Utf8,
     "stat": pl.Utf8,
     "n_games": pl.Int64,
+    "n_played": pl.Int64,
+    "n_no_ff_row": pl.Int64,
     "group": pl.Utf8,
     "e": pl.Float64,
     "m": pl.Float64,
@@ -206,6 +208,7 @@ MU_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
 def game_mu(
     ff: pl.DataFrame,
     games: pl.DataFrame,
+    played: pl.DataFrame,
     *,
     target_game_id: str,
     teams: tuple[str, ...],
@@ -215,7 +218,7 @@ def game_mu(
 ) -> pl.DataFrame:
     """PRV-03 μ at as_of for every player with a visible target-season ff_opportunity row on
     either team of the game, for each PRV stat (MU_SCHEMA, sorted by team, gsis_id, stat).
-    `ff` and `games` are the snapshot's visible rows, as project() takes them."""
+    `ff`, `games` and `played` are the snapshot's visible rows, as project() takes them."""
     season = f"{target_game_id.split('_', 1)[0]}_"
     seen = ff.filter(
         pl.col("game_id").str.starts_with(season)
@@ -230,6 +233,7 @@ def game_mu(
                 p = project(
                     ff,
                     games,
+                    played,
                     target_game_id=target_game_id,
                     gsis_id=str(gsis_id),
                     team=team,
@@ -245,6 +249,8 @@ def game_mu(
                         "gsis_id": str(gsis_id),
                         "stat": stat,
                         "n_games": p.n_games,
+                        "n_played": p.n_played,
+                        "n_no_ff_row": p.n_no_ff_row,
                         "group": p.group,
                         "e": p.e,
                         "m": p.m,
@@ -360,11 +366,13 @@ def read_schedule(season: int, root: Path = DATA_ROOT) -> pl.DataFrame:
 @dataclass(frozen=True)
 class GameInputs:
     """What PRV-03 and PRV-08 read for one game at as_of: the visible ff_opportunity rows, the
-    target season's visible team games (MetricContext.games), the visible injury reports and
-    the target game's week."""
+    target season's visible team games (MetricContext.games), the played player-games
+    (MetricContext.played, sync #10's E games), the visible injury reports and the target
+    game's week."""
 
     ff: pl.DataFrame
     games: pl.DataFrame
+    played: pl.DataFrame
     injuries: pl.DataFrame
     week: int
 
@@ -380,7 +388,11 @@ def open_game(game_id: str, as_of: dt.datetime) -> GameInputs:
     snap = snapshot(game_id, as_of)
     ctx = build_context(snap)
     return GameInputs(
-        ff=snap.collect(FF), games=ctx.games, injuries=snap.collect("injuries"), week=snap.week
+        ff=snap.collect(FF),
+        games=ctx.games,
+        played=ctx.played,
+        injuries=snap.collect("injuries"),
+        week=snap.week,
     )
 
 
@@ -448,6 +460,7 @@ def season_mu(
         mu = game_mu(
             inp.ff,
             inp.games,
+            inp.played,
             target_game_id=gid,
             teams=(home, away),
             fit=fit,
@@ -483,97 +496,3 @@ def training_rows(mu: pl.DataFrame, labels: pl.DataFrame, stat: str) -> pl.DataF
         on=["game_id", "team", "gsis_id"],
         how="inner",
     ).sort("game_id", "team", "gsis_id")
-
-
-# ---- PRV-03 diagnostic (sync #9): E_played for a season ----
-
-E_PLAYED_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
-    "game_id": pl.Utf8,
-    "team": pl.Utf8,
-    "gsis_id": pl.Utf8,
-    "stat": pl.Utf8,
-    "e_played": pl.Float64,
-    "n_played": pl.Int64,
-    "n_no_ff_row": pl.Int64,
-    "n_qualifying_not_played": pl.Int64,
-}
-
-
-def season_e_played(
-    season: int,
-    schedule: pl.DataFrame,
-    played: pl.DataFrame,
-    mu: pl.DataFrame,
-    *,
-    fit: Prv03Fit,
-    open_game: OpenGame = open_game,
-    on_game: Callable[[int, str], None] | None = None,
-) -> pl.DataFrame:
-    """PRV-03 diagnostic (sync #9): E_played for every row of `mu` (season_mu's output) that has
-    an E, each at its game's as_of = kickoff - 24 h from the same BT-01 snapshot as season_mu,
-    with the usage half-life of `fit` (the season's own v4 S<season> file). `played` is PRV-10's
-    played player-games (season_labels' game_id, team, gsis_id). Games with no such row are not
-    opened. Rows in kickoff order, then team, gsis_id, stat (E_PLAYED_SCHEMA)."""
-    from ge.pricer_v0.projection import e_played
-
-    bt = load_params().backtest
-    want = mu.filter(pl.col("e").is_not_null()).select("game_id", "team", "gsis_id", "stat")
-    by_game = want.partition_by("game_id", as_dict=True)
-    games = schedule.select(SCHEDULE_COLUMNS).sort("kickoff_utc", "game_id")
-    wrong = games.filter(~pl.col("game_id").str.starts_with(_season_prefix(season)))
-    if wrong.height:
-        raise ValueError(
-            f"PRV-10: schedule for season {season} holds other seasons' games: "
-            f"{wrong['game_id'].to_list()[:3]}"
-        )
-    rows = []
-    for i, (gid, kickoff, *_rest) in enumerate(games.iter_rows()):
-        mine = by_game.get((gid,))
-        if mine is None:
-            continue
-        inp = open_game(gid, ka.default_as_of(kickoff, "decision", bt))
-        for team, gsis_id, stat in (
-            mine.select("team", "gsis_id", "stat").sort("team", "gsis_id", "stat").iter_rows()
-        ):
-            got = e_played(
-                inp.ff,
-                inp.games,
-                played,
-                target_game_id=gid,
-                gsis_id=gsis_id,
-                team=team,
-                stat=stat,
-                usage_half_life=fit.usage_half_life,
-            )
-            if got is None:
-                raise ValueError(
-                    f"PRV-03: {gid} {team} {gsis_id} {stat} has an E but fewer than 3 "
-                    "qualifying games for E_played"
-                )
-            rows.append(
-                {
-                    "game_id": gid,
-                    "team": team,
-                    "gsis_id": gsis_id,
-                    "stat": stat,
-                    "e_played": got.value,
-                    "n_played": got.n_played,
-                    "n_no_ff_row": got.n_no_ff_row,
-                    "n_qualifying_not_played": got.n_qualifying_not_played,
-                }
-            )
-        if on_game is not None:
-            on_game(i, gid)
-    return pl.DataFrame(rows, schema=E_PLAYED_SCHEMA)
-
-
-def with_e_played(rows: pl.DataFrame, ep: pl.DataFrame) -> pl.DataFrame:
-    """PRV-03 diagnostic (sync #9): "Calibration reports μ = E_played + m + G": `rows` (with e,
-    m, g and mu) gain e_played, and mu becomes e_played + m + g. A row with no E_played raises
-    ValueError."""
-    keys = ["game_id", "team", "gsis_id", "stat"]
-    out = rows.join(ep.select(*keys, "e_played"), on=keys, how="left", maintain_order="left")
-    missing = out.filter(pl.col("e_played").is_null()).height
-    if missing:
-        raise ValueError(f"PRV-03: {missing} rows have no E_played")
-    return out.with_columns((pl.col("e_played") + pl.col("m") + pl.col("g")).alias("mu"))

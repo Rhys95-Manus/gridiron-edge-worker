@@ -1,5 +1,5 @@
 """PRV-10 walk-forward evaluation: pairs per scored season, selection on the sync #9 pair filter,
-PRV-11 for the winner, the PRV-03 comparisons (E alone, E_played), on synthetic data only
+PRV-11 for the winner, the PRV-03 E-alone comparison, on synthetic data only
 (made-up IDs; no real players or games)."""
 
 from __future__ import annotations
@@ -22,7 +22,6 @@ from ge.pricer_v0.calibration import (
 from ge.pricer_v0.distributions import EmpiricalRatio, HurdleGamma, ShiftedGamma
 from ge.pricer_v0.evaluation import (
     e_alone_rows,
-    e_played_rows,
     evaluate_stat,
     head_to_head,
     own_range_pairs,
@@ -31,7 +30,7 @@ from ge.pricer_v0.evaluation import (
     season_pairs,
 )
 from ge.pricer_v0.fitting import FAMILIES, WindowFit
-from ge.pricer_v0.training import E_PLAYED_SCHEMA, YardsPools
+from ge.pricer_v0.training import YardsPools
 
 PV0 = load_params().pricer_v0
 LO, HI = float(PV0.prv_09_min_scored_p.value), float(PV0.prv_09_max_scored_p.value)
@@ -220,32 +219,7 @@ def test_e_alone_rows_use_e_and_drop_e_not_positive() -> None:
     assert dropped == 2
 
 
-def test_e_played_rows_set_mu_and_drop_mu_not_positive() -> None:
-    rows = _rows(2023, "receptions", 2, seed=4).with_columns(
-        pl.Series("m", [0.5, 0.5]), pl.Series("g", [0.0, -1.0]), pl.lit("receptions").alias("stat")
-    )
-    ep = pl.DataFrame(
-        [
-            {
-                "game_id": r["game_id"],
-                "team": "TMA",
-                "gsis_id": r["gsis_id"],
-                "stat": "receptions",
-                "e_played": 0.25,
-                "n_played": 4,
-                "n_no_ff_row": 1,
-                "n_qualifying_not_played": 0,
-            }
-            for r in rows.iter_rows(named=True)
-        ],
-        schema=E_PLAYED_SCHEMA,
-    )
-    out, dropped = e_played_rows(rows, ep)
-    assert out["mu"].to_list() == [0.75]
-    assert dropped == 1
-
-
-def test_run_evaluation_scores_every_stat_and_both_comparisons() -> None:
+def test_run_evaluation_scores_every_stat_and_the_e_alone_comparison() -> None:
     rows = _all_rows()
     refits: list[tuple[str, tuple[str, ...], dict[str, tuple[str, ...]]]] = []
 
@@ -255,24 +229,6 @@ def test_run_evaluation_scores_every_stat_and_both_comparisons() -> None:
         refits.append((name, tuple(sorted(by_stat)), {k: tuple(v) for k, v in families.items()}))
         return _fit(name, int(name[1:]), nb=8.0)
 
-    ep = {
-        s: pl.concat(
-            [
-                rows[(s, st)].select(
-                    "game_id",
-                    "team",
-                    "gsis_id",
-                    pl.lit(st).alias("stat"),
-                    (pl.col("e") * 0.9).alias("e_played"),
-                    pl.lit(5, dtype=pl.Int64).alias("n_played"),
-                    pl.lit(1, dtype=pl.Int64).alias("n_no_ff_row"),
-                    pl.lit(0, dtype=pl.Int64).alias("n_qualifying_not_played"),
-                )
-                for st in STATS
-            ]
-        ).cast(pl.Schema(E_PLAYED_SCHEMA))
-        for s in (2021, 2022, 2023, 2024)
-    }
     got = run_evaluation(
         rows,
         fits=FITS,
@@ -280,21 +236,20 @@ def test_run_evaluation_scores_every_stat_and_both_comparisons() -> None:
         refit=refit,
         model_version="0",
         z_report=1.96,
-        e_played=ep,
     )
     assert set(got["main"]) == set(STATS)
     for st in STATS:
         assert got["main"][st]["winner"] in FAMILIES[st]
-        for variant in ("e_alone", "e_played"):
-            v = got[variant][st]
-            assert v["family"] == got["main"][st]["winner"]
-            assert v["prv11"]["n_pairs"] > 0
-            assert v["head_to_head"]["n_pairs"] > 0
-    assert set(got["e_alone_fits"]) == set(got["e_played_fits"]) == {"S2022", "S2023", "S2024"}
-    assert got["e_played_fits"]["S2023"]["nb_size"] == {"WR": 8.0}
-    # one refit per scored window and variant, each with every stat's rows
+        v = got["e_alone"][st]
+        assert v["family"] == got["main"][st]["winner"]
+        assert v["prv11"]["n_pairs"] > 0
+        assert v["head_to_head"]["n_pairs"] > 0
+    assert set(got["e_alone_fits"]) == {"S2022", "S2023", "S2024"}
+    assert got["e_alone_fits"]["S2023"]["nb_size"] == {"WR": 8.0}
+    assert "e_played" not in got and "e_played_fits" not in got
+    # one refit per scored window, each with every stat's rows
     assert sorted((n, s) for n, s, _ in refits) == sorted(
-        (f"S{s}", STATS_SORTED) for s in (2022, 2023, 2024) for _ in range(2)
+        (f"S{s}", STATS_SORTED) for s in (2022, 2023, 2024)
     )
     # "the winning family is refitted per window": only the winners (the receiving compound
     # model's N uses the receptions winner, which is refitted anyway)
@@ -303,18 +258,6 @@ def test_run_evaluation_scores_every_stat_and_both_comparisons() -> None:
 
 
 STATS_SORTED = tuple(sorted(STATS))
-
-
-def test_run_evaluation_without_e_played_skips_it() -> None:
-    got = run_evaluation(
-        _all_rows(60),
-        fits=FITS,
-        pools=POOLS,
-        refit=lambda name, rows, families: _fit(name, int(name[1:])),
-        model_version="0",
-        z_report=1.96,
-    )
-    assert "e_played" not in got and "e_played_fits" not in got
 
 
 # ---- reading the derived store and the CLI ----
@@ -326,7 +269,7 @@ from typer.testing import CliRunner  # noqa: E402
 
 from ge.cli import app  # noqa: E402
 from ge.ingest.raw import REPO_ROOT  # noqa: E402
-from ge.pricer_v0.evaluation import check_out_dir, load_e_played, load_rows  # noqa: E402
+from ge.pricer_v0.evaluation import check_out_dir, load_rows  # noqa: E402
 from ge.pricer_v0.training import LABELS_SCHEMA, SEASON_MU_SCHEMA  # noqa: E402
 
 
@@ -341,6 +284,8 @@ def _write_store(root: Path, season: int) -> None:
                 "gsis_id": p,
                 "stat": st,
                 "n_games": 4,
+                "n_played": 4,
+                "n_no_ff_row": 0,
                 "group": "WR",
                 "e": 2.0,
                 "m": 0.1,
@@ -390,15 +335,6 @@ def test_load_rows_reads_training_rows_per_season_and_stat(tmp_path: Path) -> No
     assert got[(2022, "receiving_yards")]["actual"].to_list() == [30.0]
 
 
-def test_load_e_played_reads_each_season(tmp_path: Path) -> None:
-    ep = pl.DataFrame(schema=E_PLAYED_SCHEMA)
-    (tmp_path / "e_played").mkdir()
-    ep.write_parquet(tmp_path / "e_played" / "season=2021.parquet")
-    assert load_e_played(tmp_path, (2021,))[2021].schema == pl.Schema(E_PLAYED_SCHEMA)
-    with pytest.raises(FileNotFoundError):
-        load_e_played(tmp_path, (2022,))
-
-
 @pytest.mark.parametrize(
     "inside", ["config", "config/params_fitted/pv0", "data/raw", "data/shadow", "data/raw/x"]
 )
@@ -411,12 +347,13 @@ def test_check_out_dir_allows_a_scratch_folder(tmp_path: Path) -> None:
     assert check_out_dir(tmp_path / "run") == (tmp_path / "run").resolve()
 
 
-def test_cli_has_a_pricer_v0_group_with_evaluate_and_e_played() -> None:
+def test_cli_has_a_pricer_v0_group_with_evaluate_and_no_e_played() -> None:
+    # Sync #10: E_played is PRV-03's E, so the separate diagnostic job is gone.
     root = typer.main.get_command(app)
     assert isinstance(root, typer.core.TyperGroup)
     group = root.commands["pricer-v0"]
     assert isinstance(group, typer.core.TyperGroup)
-    assert {"evaluate", "e-played"} <= set(group.commands)
+    assert "evaluate" in group.commands and "e-played" not in group.commands
 
 
 def test_cli_evaluate_refuses_an_out_dir_in_config() -> None:

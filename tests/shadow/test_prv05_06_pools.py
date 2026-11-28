@@ -440,9 +440,13 @@ def test_game_mu_prices_every_player_with_a_stint_row_on_either_team() -> None:
         ],
         schema=schema,
     )
+    played = ff.select(
+        pl.col("player_id").alias("gsis_id"), pl.col("posteam").alias("team"), "game_id"
+    )
     out = game_mu(
         ff,
         _games(("TMA", "TMB"), weeks),
+        played,
         target_game_id="2021_04_TMA_TMB",
         teams=("TMA", "TMB"),
         fit=FIT,

@@ -20,11 +20,13 @@ Rulings 2026-11-27 (session 7b):
 - Decile edges: linear interpolation (numpy's default) on the group's training μ; the end
   edges are the min and max μ; tied edges stop the fit.
 
-Optimisers are scipy's defaults (BFGS with the analytic gradient for the NB size, Nelder-Mead
-for the gamma families), on log parameters, started from moment estimates of the data; a fit
-that does not converge raises. The NB size has a finite maximum only when the data are
-over-dispersed against μ (sum of (y - μ)² - y > 0, the score of 1/r at 0); otherwise the
-(family, group) is reported not fitted.
+The NB size (sync #10) is a bounded one-dimensional search (scipy's minimize_scalar, method
+"bounded") on log r over r in [1e-3, 1e4] from params.yaml; a search that does not converge
+leaves the (family, group) not fitted (no_fitted_params). The gamma families use scipy's
+Nelder-Mead on log parameters, started from moment estimates of the data; a fit that does not
+converge raises. The NB size has a finite maximum only when the data are over-dispersed against
+μ (sum of (y - μ)² - y > 0, the score of 1/r at 0); otherwise the (family, group) is reported
+not fitted.
 
 Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via
 nflverse; data license not stated by the source.
@@ -86,8 +88,8 @@ def _min_n() -> int:
 # ---- negative binomial size ----
 
 
-def _nb_negll_and_grad(t: Arr, y: Arr, mu: Arr) -> tuple[float, Arr]:
-    r = math.exp(float(t[0]))
+def _nb_negll(t: float, y: Arr, mu: Arr) -> float:
+    r = math.exp(t)
     ll = np.sum(
         spf.gammaln(y + r)
         - spf.gammaln(r)
@@ -95,12 +97,19 @@ def _nb_negll_and_grad(t: Arr, y: Arr, mu: Arr) -> tuple[float, Arr]:
         + r * np.log(r / (r + mu))
         + y * np.log(mu / (r + mu))
     )
-    d_r = np.sum(spf.digamma(y + r) - spf.digamma(r) + np.log(r / (r + mu)) + (mu - y) / (r + mu))
-    return -float(ll), np.array([-float(d_r) * r])
+    return -float(ll)
+
+
+def nb_size_bounds() -> tuple[float, float]:
+    """Sync #10: the NB size search range [1e-3, 1e4] for r (params.yaml)."""
+    pv = load_params().pricer_v0
+    return float(pv.prv_nb_size_search_min.value), float(pv.prv_nb_size_search_max.value)
 
 
 def nb_size_mle(y: Any, mu: Any) -> float | NotFitted:
-    """PRV-04 (and PRV-06's carries): the NB size r maximising Σ log NB(y | mean μ, size r)."""
+    """PRV-04 (and PRV-06's carries): the NB size r maximising Σ log NB(y | mean μ, size r).
+    Sync #10: "Each negative binomial size is fitted by a bounded one-dimensional search on log
+    r over [1e-3, 1e4]; a group where it does not converge is not fitted (no_fitted_params).\""""
     y_, mu_ = _arr(y), _arr(mu)
     excess = float(np.sum((y_ - mu_) ** 2 - y_))
     if not excess > 0:
@@ -108,13 +117,13 @@ def nb_size_mle(y: Any, mu: Any) -> float | NotFitted:
             f"not over-dispersed against mu (sum((y - mu)^2 - y) = {excess:.6g}): "
             "no finite NB size maximises the likelihood"
         )
-    r0 = float(np.sum(mu_**2)) / excess
-    res = optimize.minimize(
-        _nb_negll_and_grad, np.array([math.log(r0)]), args=(y_, mu_), jac=True, method="BFGS"
+    lo, hi = nb_size_bounds()
+    res = optimize.minimize_scalar(
+        _nb_negll, bounds=(math.log(lo), math.log(hi)), args=(y_, mu_), method="bounded"
     )
     if not res.success:
-        raise RuntimeError(f"PRV-04: NB size fit did not converge: {res.message}")
-    return math.exp(float(res.x[0]))
+        return NotFitted(f"NB size search did not converge: {res.message}")
+    return math.exp(float(res.x))
 
 
 # ---- gamma interval likelihoods ----
@@ -416,9 +425,11 @@ _SIDECAR_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "ratio": pl.Float64,
 }
 _METHODS = {
-    "negative_binomial": "maximum likelihood (BFGS on log r) of NB(actual receptions | mean = "
+    "negative_binomial": "maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) "
+    "of NB(actual receptions | mean = "
     "point-in-time PRV-03 mu, size r) over the group's training player-games (PRV-10)",
-    "carries_size": "maximum likelihood (BFGS on log r) of NB(actual ff rush_attempt | mean = "
+    "carries_size": "maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) of "
+    "NB(actual ff rush_attempt | mean = "
     "the PRV-06 carries mean, size r) over the group's training player-games with carries mean "
     "> 0 (PRV-10)",
     "per_carry_mean": "mean of the window's PRV-06 per-carry yard pool for the group (pool "

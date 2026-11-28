@@ -356,6 +356,8 @@ pricer_v0:
   prv_01_strike_offset: {spec_id: PRV-01, value: 0.5, status: initial, source: 'YES means the stat is at least X = floor_strike + 0.5.'}
   prv_03_min_prior_games_in_stint: {spec_id: PRV-03, value: 3, status: initial, source: 'A player needs at least 3 prior games in the stint to be priced.'}
   prv_min_player_games_per_position_group: {spec_id: [PRV-04, PRV-05, PRV-06], value: 500, status: initial, source: 'Each fitted family needs at least 500 player-games per position group in its training window.'}
+  prv_nb_size_search_min: {spec_id: [PRV-04, PRV-06], value: 1.0e-3, status: initial, source: 'Each negative binomial size is fitted by a bounded one-dimensional search on log r over [1e-3, 1e4]; a group where it does not converge is not fitted (no_fitted_params).'}
+  prv_nb_size_search_max: {spec_id: [PRV-04, PRV-06], value: 1.0e+4, status: initial, source: 'Each negative binomial size is fitted by a bounded one-dimensional search on log r over [1e-3, 1e4]; a group where it does not converge is not fitted (no_fitted_params).'}
   prv_07_continuity_offset: {spec_id: PRV-07, value: 0.5, status: initial, source: 'p = P(Y ≥ X) for discrete models and 1 − F(X − 0.5) for continuous ones.'}
   prv_07_monte_carlo_draws: {spec_id: PRV-07, value: 10000, status: initial, source: 'Monte Carlo models use n_draws = 10,000, seeded from game_id, model_version, gsis_id and stat, with yards rounded to whole numbers before comparing.'}
   prv_07_round_half_up_offset: {spec_id: PRV-07, value: 0.5, status: initial, source: '''Rounded to whole numbers'' means round half up: floor(y + 0.5), negatives included.'}
