@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 from pydantic import StrictBool, StrictInt
 
-from ge.config import REPO_ROOT, IntSetting, _Entry, _Group, _Strict
+from ge.config import REPO_ROOT, FloatSetting, IntSetting, _Entry, _Group, _Strict
 
 SIM_PATH = REPO_ROOT / "config" / "sim.yaml"
 
@@ -92,8 +92,11 @@ class DiagnosticSettings(_Group):  # diagnostic counters approved 2026-10-30
     early_fg_seconds_upper: IntListSetting  # approved 2026-11-19 (option B)
 
 
-class C0Settings(_Group):  # C0 diagnosis (decision row 2026-11-23, Q-C4)
+class C0Settings(_Group):  # C0 diagnosis (decision rows 2026-11-23 Q-C4 and 2026-11-27)
     tilt_probe_k: IntSetting
+    bootstrap_resamples: IntSetting
+    bootstrap_seed: IntSetting
+    stop_rule_corr_margin: FloatSetting
 
 
 class SimSettings(_Strict):
