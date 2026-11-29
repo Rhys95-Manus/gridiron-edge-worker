@@ -69,3 +69,4 @@ c0:
   bootstrap_resamples: {spec_id: PRJ-02, value: 2000, status: initial, source: 'ruling approved by Rhys 2026-11-27: the C0 scorer''s paired bootstrap SE (Q-C2) uses 2,000 resamples of games'}
   bootstrap_seed: {spec_id: PRJ-02, value: 20261127, status: initial, source: 'ruling approved by Rhys 2026-11-27: fixed seed for the C0 scorer''s game bootstrap, set before any C0 output is scored'}
   stop_rule_corr_margin: {spec_id: PRJ-02, value: 0.05, status: initial, source: 'ruling Q-C2 approved by Rhys 2026-11-23: corr(variant mean margin, actual) within 0.05 of corr(calibrated PRJ-01a spread, actual) on the same games'}
+  bootstrap_interval: {spec_id: PRJ-02, value: 0.95, status: initial, source: 'ruling approved by Rhys 2026-11-29: report the paired 95% interval of the correlation difference alongside the point-estimate verdict (percentile interval of the paired game resamples)'}

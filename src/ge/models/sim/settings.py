@@ -97,6 +97,7 @@ class C0Settings(_Group):  # C0 diagnosis (decision rows 2026-11-23 Q-C4 and 202
     bootstrap_resamples: IntSetting
     bootstrap_seed: IntSetting
     stop_rule_corr_margin: FloatSetting
+    bootstrap_interval: FloatSetting
 
 
 class SimSettings(_Strict):

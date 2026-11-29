@@ -313,3 +313,129 @@ def test_report_lists_excluded_games_with_reasons(tmp_path: Path) -> None:
     assert "Excluded games: 1" in text
     assert f"| {w['game_id'][3]} | 2019 | {_SKIP} |" in text
     assert "decision row 2026-11-28" in text
+
+
+# --- rulings 2026-11-29: paired 95% interval, regular season only, levels ----------------------
+
+
+def test_interval_setting_is_the_approved_value() -> None:
+    assert c0_score.scorer_settings().interval == 0.95
+
+
+def test_paired_bootstrap_interval_is_the_percentiles_of_the_paired_differences() -> None:
+    w = _wide(n=80)
+    y, ref = w["actual_margin"].to_numpy(), w["prj01a_spread"].to_numpy()
+    sims = {v: w[v].to_numpy() for v in ("baseline", "tilt_x2")}
+    got = c0_score.paired_corr_bootstrap(sims, ref, y, resamples=300, seed=11, interval=0.95)
+    for v, x in sims.items():
+        d = _reference_bootstrap(x, ref, y, 300, 11)
+        assert got[v].lo == pytest.approx(np.quantile(d, 0.025), abs=1e-12)
+        assert got[v].hi == pytest.approx(np.quantile(d, 0.975), abs=1e-12)
+        assert got[v].se == pytest.approx(d.std(ddof=1), abs=1e-12)
+
+
+def test_paired_bootstrap_refuses_an_interval_outside_zero_one() -> None:
+    w = _wide(n=30)
+    y, ref = w["actual_margin"].to_numpy(), w["prj01a_spread"].to_numpy()
+    for bad in (0.0, 1.0, 1.5):
+        with pytest.raises(ValueError, match="PRJ-02 C0"):
+            c0_score.paired_corr_bootstrap(
+                {"baseline": w["baseline"].to_numpy()}, ref, y, resamples=50, seed=1, interval=bad
+            )
+
+
+def test_score_reports_the_interval_from_the_same_resamples() -> None:
+    w = _two_seasons()
+    t = c0_score.score(w, resamples=60, seed=5, margin=0.05, interval=0.95)
+    row = t.filter((pl.col("scope") == "2020") & (pl.col("variant") == "no_tilt")).row(
+        0, named=True
+    )
+    d = w.filter(pl.col("season") == 2020)
+    y, ref = d["actual_margin"].to_numpy(), d["prj01a_spread"].to_numpy()
+    b = c0_score.paired_corr_bootstrap(
+        {"no_tilt": d["no_tilt"].to_numpy()}, ref, y, resamples=60, seed=5, interval=0.95
+    )["no_tilt"]
+    assert (row["lo"], row["hi"], row["se"]) == (b.lo, b.hi, b.se)
+
+
+def _game_types(ids_reg: list[str], ids_post: list[str]) -> pl.DataFrame:
+    return pl.DataFrame(
+        {
+            "game_id": ids_reg + ids_post,
+            "game_type": ["REG"] * len(ids_reg) + ["WC"] * len(ids_post),
+        }
+    )
+
+
+def _flagged(w: pl.DataFrame, post: set[str]) -> pl.DataFrame:
+    return _long(w).with_columns(pl.col("game_id").is_in(list(post)).alias("postseason"))
+
+
+def test_regular_season_only_drops_playoff_rows() -> None:
+    w = _wide(n=12)
+    ids = w["game_id"].to_list()
+    post = set(ids[10:])
+    got = c0_score.regular_season_only(_flagged(w, post), _game_types(ids[:10], ids[10:]))
+    assert set(got["game_id"]) == set(ids[:10])
+    assert got.height == 10 * len(VARIANTS)
+
+
+def test_regular_season_only_refuses_a_postseason_flag_that_disagrees_with_the_schedule() -> None:
+    w = _wide(n=12)
+    ids = w["game_id"].to_list()
+    with pytest.raises(ValueError, match="PRJ-02 C0"):
+        c0_score.regular_season_only(_flagged(w, {ids[11]}), _game_types(ids[:10], ids[10:]))
+
+
+def test_regular_season_only_refuses_a_game_missing_from_the_schedule() -> None:
+    w = _wide(n=12)
+    ids = w["game_id"].to_list()
+    with pytest.raises(ValueError, match="PRJ-02 C0"):
+        c0_score.regular_season_only(_flagged(w, set()), _game_types(ids[:11], []))
+
+
+def test_levels_are_mean_home_margin_and_total_over_the_scored_games() -> None:
+    w = _two_seasons()
+    long = pl.concat(
+        [
+            _long(w.filter(pl.col("season") == s)).with_columns(
+                (pl.col("margin_mean") + 40.0).alias("total_mean")
+            )
+            for s in (2019, 2020)
+        ]
+    )
+    actual = w.select(
+        "game_id", "actual_margin", (pl.col("actual_margin") + 41.0).alias("actual_total")
+    )
+    scored = w["game_id"].to_list()[1:]  # one game dropped from every variant
+    t = c0_score.levels(long, actual, scored)
+    assert set(t["scope"].to_list()) == {"pooled", "2019", "2020"}
+    keep = w.filter(pl.col("game_id").is_in(scored))
+    row = t.filter((pl.col("scope") == "pooled") & (pl.col("variant") == "no_matchup")).row(
+        0, named=True
+    )
+    assert row["n"] == len(scored)
+    assert row["mean_margin"] == pytest.approx(keep["no_matchup"].mean())
+    assert row["mean_total"] == pytest.approx(keep["no_matchup"].mean() + 40.0)
+    assert row["actual_mean_margin"] == pytest.approx(keep["actual_margin"].mean())
+    assert row["actual_mean_total"] == pytest.approx(keep["actual_margin"].mean() + 41.0)
+
+
+def test_report_shows_interval_levels_regular_season_and_verdict_scope(tmp_path: Path) -> None:
+    w = _two_seasons()
+    t = c0_score.score(w, resamples=50, seed=5, margin=0.05, interval=0.95)
+    long = _long(w).with_columns((pl.col("margin_mean") + 40.0).alias("total_mean"))
+    actual = w.select(
+        "game_id", "actual_margin", (pl.col("actual_margin") + 41.0).alias("actual_total")
+    )
+    lv = c0_score.levels(long, actual, w["game_id"].to_list())
+    out = tmp_path / "c0.md"
+    c0_score.write_report(
+        t, out, resamples=50, seed=5, margin=0.05, window="S2021", excluded=_NO_EXCLUDED,
+        interval=0.95, levels=lv,
+    )  # fmt: skip
+    text = out.read_text(encoding="utf-8")
+    assert "95% interval" in text and "percentile" in text
+    assert "regular season" in text and "decision row 2026-11-29" in text
+    assert "tilt_x2" in text and "mean total" in text and "mean home margin" in text
+    assert ATTRIBUTION in text
