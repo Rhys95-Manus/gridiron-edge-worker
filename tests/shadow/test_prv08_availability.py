@@ -173,14 +173,25 @@ def test_first_reason_follows_the_spec_order() -> None:
     )
 
 
+def test_played_set_incomplete_is_a_prv03_reason() -> None:
+    assert (
+        first_reason(
+            None, None, None, PricerUnpriced.PLAYED_SET_INCOMPLETE, PricerUnpriced.NO_FITTED_PARAMS
+        )
+        == "played_set_incomplete"
+    )
+
+
 def test_reason_codes_are_listed_in_the_spec_order() -> None:
-    # Sync #7: PRV-08 (out, doubtful, injury_status_unclear), PRV-03 (duplicate_ff_rows,
-    # too_few_stint_games, no_centring_mean, mu_not_positive), then no_fitted_params.
+    # Sync #11: PRV-08 (out, doubtful, injury_status_unclear), PRV-03 (duplicate_ff_rows,
+    # played_set_incomplete, too_few_stint_games, no_centring_mean, mu_not_positive), then
+    # no_fitted_params.
     assert [r.value for r in PricerUnpriced] == [
         "out",
         "doubtful",
         "injury_status_unclear",
         "duplicate_ff_rows",
+        "played_set_incomplete",
         "too_few_stint_games",
         "no_centring_mean",
         "mu_not_positive",

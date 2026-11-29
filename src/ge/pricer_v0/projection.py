@@ -39,8 +39,10 @@ rows visible at as_of (any seasons), `games` = the target season's visible team 
 G3 games-ago index (MetricContext.games: team, game_id, week, g), `played` = the snapshot's
 played player-games (MetricContext.played: gsis_id, team, game_id). A played game counts for E
 only when it is a visible team game at as_of (it has a g in `games`); its value comes from the
-player's ff_opportunity row for the stint team in that game. A qualifying game missing from the
-played set contradicts the spec's "always include" and stops (ValueError).
+player's ff_opportunity row for the stint team in that game. Sync #11: "E's played games come
+from the BT-01 snapshot at as_of. A qualifying stint game missing from the played set at as_of
+leaves the player unpriced as played_set_incomplete." It is checked after duplicate_ff_rows and
+before too_few_stint_games.
 
 Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via
 nflverse; data license not stated by the source.
@@ -252,8 +254,6 @@ def project(
 
     if duplicated:
         return result(PricerUnpriced.DUPLICATE_FF_ROWS)
-    if n < load_params().pricer_v0.prv_03_min_prior_games_in_stint.value:
-        return result(PricerUnpriced.TOO_FEW_STINT_GAMES)
 
     records = list(rows.iter_rows(named=True))
     # E and the carries mean (sync #10): every played stint game before the target game that is
@@ -271,12 +271,12 @@ def project(
         .sort("g", "game_id")
     )
     played_ids = set(stint_played["game_id"].to_list())
-    not_played = sorted(str(r["game_id"]) for r in records if r["game_id"] not in played_ids)
-    if not_played:
-        raise ValueError(
-            f"{SPEC_ID}: {gsis_id} {team} has qualifying stint games missing from the played "
-            f"set: {not_played}"
-        )
+    if any(r["game_id"] not in played_ids for r in records):
+        # Sync #11: "A qualifying stint game missing from the played set at as_of leaves the
+        # player unpriced as played_set_incomplete."
+        return result(PricerUnpriced.PLAYED_SET_INCOMPLETE)
+    if n < load_params().pricer_v0.prv_03_min_prior_games_in_stint.value:
+        return result(PricerUnpriced.TOO_FEW_STINT_GAMES)
     by_game = {str(r["game_id"]): r for r in mine.iter_rows(named=True)}
     e_games = list(stint_played.iter_rows(named=True))
     counts["n_played"] = len(e_games)

@@ -116,6 +116,38 @@ def test_nb_size_that_does_not_converge_is_not_fitted(monkeypatch: pytest.Monkey
     assert "did not converge" in got.reason and "Maximum number" in got.reason
 
 
+def test_nb_size_at_the_lower_bound_is_not_fitted(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Sync #11: "A size fitted at the lower bound is not fitted". The likelihood here rises
+    # as r falls, so the search ends at the lower bound.
+    monkeypatch.setattr(fitting, "_nb_negll", lambda t, y, mu: float(t))
+    rng = np.random.default_rng(3)
+    mu = rng.uniform(1.0, 8.0, 500)
+    y = rng.negative_binomial(4.0, 4.0 / (4.0 + mu)).astype(float)
+    got = nb_size_mle(y, mu)
+    assert isinstance(got, NotFitted)
+    assert "lower bound" in got.reason
+
+
+def test_nb_size_at_the_upper_bound_is_fitted_at_the_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Sync #11: "a size at the upper bound is fitted". The likelihood rises with r.
+    monkeypatch.setattr(fitting, "_nb_negll", lambda t, y, mu: -float(t))
+    rng = np.random.default_rng(3)
+    mu = rng.uniform(1.0, 8.0, 500)
+    y = rng.negative_binomial(4.0, 4.0 / (4.0 + mu)).astype(float)
+    assert nb_size_mle(y, mu) == NB_MAX
+
+
+def test_an_interior_size_is_not_moved_to_a_bound() -> None:
+    rng = np.random.default_rng(11)
+    mu = rng.uniform(1.0, 8.0, 5000)
+    y = rng.negative_binomial(0.5, 0.5 / (0.5 + mu)).astype(float)
+    r = nb_size_mle(y, mu)
+    assert isinstance(r, float) and NB_MIN < r < NB_MAX
+    assert r == pytest.approx(0.5, rel=0.15)
+
+
 def test_nb_size_fits_the_session_7c_s2024_rb_carries_case() -> None:
     # The rows on which BFGS stopped in session 7C ("precision loss"); fixture from real data.
     fx = json.loads((FIXTURES / "prv06_carries_nb_s2024_rb_7c.json").read_text(encoding="utf-8"))

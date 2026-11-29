@@ -26,7 +26,10 @@ leaves the (family, group) not fitted (no_fitted_params). The gamma families use
 Nelder-Mead on log parameters, started from moment estimates of the data; a fit that does not
 converge raises. The NB size has a finite maximum only when the data are over-dispersed against
 μ (sum of (y - μ)² - y > 0, the score of 1/r at 0); otherwise the (family, group) is reported
-not fitted.
+not fitted (sync #11: "A group whose training data are not over-dispersed (variance no greater
+than the mean) is not fitted."). Sync #11: "A size fitted at the lower bound is not fitted; a
+size at the upper bound is fitted." A search ends at a bound when that bound's likelihood is at
+least the returned point's; at the upper bound the size is the bound itself.
 
 Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via
 nflverse; data license not stated by the source.
@@ -118,11 +121,18 @@ def nb_size_mle(y: Any, mu: Any) -> float | NotFitted:
             "no finite NB size maximises the likelihood"
         )
     lo, hi = nb_size_bounds()
-    res = optimize.minimize_scalar(
-        _nb_negll, bounds=(math.log(lo), math.log(hi)), args=(y_, mu_), method="bounded"
-    )
+    t_lo, t_hi = math.log(lo), math.log(hi)
+    res = optimize.minimize_scalar(_nb_negll, bounds=(t_lo, t_hi), args=(y_, mu_), method="bounded")
     if not res.success:
         return NotFitted(f"NB size search did not converge: {res.message}")
+    # Sync #11: "A size fitted at the lower bound is not fitted; a size at the upper bound is
+    # fitted." The search ends at a bound when that bound is at least as likely as the point
+    # it returned (no tolerance constant needed).
+    best = _nb_negll(float(res.x), y_, mu_)
+    if _nb_negll(t_lo, y_, mu_) <= best:
+        return NotFitted(f"NB size at the lower bound r = {lo:g}: not fitted")
+    if _nb_negll(t_hi, y_, mu_) <= best:
+        return hi
     return math.exp(float(res.x))
 
 

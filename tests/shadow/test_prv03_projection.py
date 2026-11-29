@@ -542,8 +542,18 @@ def test_e_takes_the_stint_teams_ff_row() -> None:
     assert p.e == pytest.approx(wmean({3.0: 2.0, 2.0: 2.0, 1.0: 2.0, 0.0: 0.0}, H_USAGE))
 
 
-def test_a_qualifying_game_missing_from_the_played_set_stops() -> None:
-    # Sync #10: the played games "always include the 3 or more qualifying ones".
+def test_a_qualifying_game_missing_from_the_played_set_is_played_set_incomplete() -> None:
+    # Sync #11: "A qualifying stint game missing from the played set at as_of leaves the player
+    # unpriced as played_set_incomplete." One player's data problem never stops a run.
     rows = [ffrow(gid(w)) for w in (1, 2, 3, 4)]
-    with pytest.raises(ValueError, match="PRV-03"):
-        run(ff(rows), plays=played((1, 2, 3)))
+    p = run(ff(rows), plays=played((1, 2, 3)))
+    assert p.reason is PricerUnpriced.PLAYED_SET_INCOMPLETE
+    assert p.mu is None and p.e is None and p.carries_mean is None
+    assert p.n_games == 4
+
+
+def test_played_set_incomplete_comes_after_duplicate_ff_rows_and_before_too_few() -> None:
+    dup = [ffrow(gid(w)) for w in (1, 2, 3, 4)] + [ffrow(gid(2))]
+    assert run(ff(dup), plays=played((1, 3))).reason is PricerUnpriced.DUPLICATE_FF_ROWS
+    two = [ffrow(gid(w)) for w in (3, 4)]  # too few qualifying games, and one is not played
+    assert run(ff(two), plays=played((3,))).reason is PricerUnpriced.PLAYED_SET_INCOMPLETE
