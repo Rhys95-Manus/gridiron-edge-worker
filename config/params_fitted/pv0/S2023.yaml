@@ -6,17 +6,17 @@ seasons:
 - 2021
 - 2022
 data_as_of: '2026-10-16T21:34:52+00:00'
-data_digest: 14d1a350c15b4b69ef05c358646484fed38d05e6fa97e32ad2abfc677b73888c
-code_commit: 8273ec53767bb9b52d619f3f89b42ebe71b6b7c6+uncommitted
+data_digest: d63617fae6cfa3de524e5955ec7536c3813a10242822067916d273f29fc93cae
+code_commit: 6c8afb5f7e7accf0c3ab09b0e9b1324826baf4b9
 attribution: 'Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse)
   via nflverse; data license not stated by the source'
 values:
   fit:pv0/PRV-04/negative_binomial/size/receptions/QB:
     spec_id: PRV-04
     status: fitted
-    value: 0.05672285646383569
-    method: maximum likelihood (BFGS on log r) of NB(actual receptions | mean = point-in-time PRV-03 mu,
-      size r) over the group's training player-games (PRV-10)
+    value: 0.07005564686596345
+    method: maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) of NB(actual receptions
+      | mean = point-in-time PRV-03 mu, size r) over the group's training player-games (PRV-10)
     seasons:
     - 2021
     - 2022
@@ -25,9 +25,9 @@ values:
   fit:pv0/PRV-04/negative_binomial/size/receptions/RB:
     spec_id: PRV-04
     status: fitted
-    value: 2.732593731296446
-    method: maximum likelihood (BFGS on log r) of NB(actual receptions | mean = point-in-time PRV-03 mu,
-      size r) over the group's training player-games (PRV-10)
+    value: 2.88801876590309
+    method: maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) of NB(actual receptions
+      | mean = point-in-time PRV-03 mu, size r) over the group's training player-games (PRV-10)
     seasons:
     - 2021
     - 2022
@@ -36,9 +36,9 @@ values:
   fit:pv0/PRV-04/negative_binomial/size/receptions/TE:
     spec_id: PRV-04
     status: fitted
-    value: 5.512569227346391
-    method: maximum likelihood (BFGS on log r) of NB(actual receptions | mean = point-in-time PRV-03 mu,
-      size r) over the group's training player-games (PRV-10)
+    value: 7.578924240090912
+    method: maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) of NB(actual receptions
+      | mean = point-in-time PRV-03 mu, size r) over the group's training player-games (PRV-10)
     seasons:
     - 2021
     - 2022
@@ -47,9 +47,9 @@ values:
   fit:pv0/PRV-04/negative_binomial/size/receptions/WR:
     spec_id: PRV-04
     status: fitted
-    value: 6.53384586758337
-    method: maximum likelihood (BFGS on log r) of NB(actual receptions | mean = point-in-time PRV-03 mu,
-      size r) over the group's training player-games (PRV-10)
+    value: 7.010122473337011
+    method: maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) of NB(actual receptions
+      | mean = point-in-time PRV-03 mu, size r) over the group's training player-games (PRV-10)
     seasons:
     - 2021
     - 2022
@@ -58,9 +58,10 @@ values:
   fit:pv0/PRV-06/compound/carries_size/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 5.46308205498417
-    method: maximum likelihood (BFGS on log r) of NB(actual ff rush_attempt | mean = the PRV-06 carries
-      mean, size r) over the group's training player-games with carries mean > 0 (PRV-10)
+    value: 5.7374001589857775
+    method: maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) of NB(actual ff rush_attempt
+      | mean = the PRV-06 carries mean, size r) over the group's training player-games with carries mean
+      > 0 (PRV-10)
     seasons:
     - 2021
     - 2022
@@ -69,20 +70,22 @@ values:
   fit:pv0/PRV-06/compound/carries_size/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 2.7875216332732378
-    method: maximum likelihood (BFGS on log r) of NB(actual ff rush_attempt | mean = the PRV-06 carries
-      mean, size r) over the group's training player-games with carries mean > 0 (PRV-10)
+    value: 2.7454651328088655
+    method: maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) of NB(actual ff rush_attempt
+      | mean = the PRV-06 carries mean, size r) over the group's training player-games with carries mean
+      > 0 (PRV-10)
     seasons:
     - 2021
     - 2022
-    n: 2286
+    n: 2280
     initial_value: null
   fit:pv0/PRV-06/compound/carries_size/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 1.5694750800431598
-    method: maximum likelihood (BFGS on log r) of NB(actual ff rush_attempt | mean = the PRV-06 carries
-      mean, size r) over the group's training player-games with carries mean > 0 (PRV-10)
+    value: 1.654481499620419
+    method: maximum likelihood (bounded 1-D search on log r, r in [1e-3, 1e4]) of NB(actual ff rush_attempt
+      | mean = the PRV-06 carries mean, size r) over the group's training player-games with carries mean
+      > 0 (PRV-10)
     seasons:
     - 2021
     - 2022
@@ -108,7 +111,7 @@ values:
     seasons:
     - 2021
     - 2022
-    n: 2286
+    n: 2280
     initial_value: null
   fit:pv0/PRV-06/compound/per_carry_mean/rushing_yards/WR:
     spec_id: PRV-06
@@ -152,12 +155,12 @@ values:
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/hurdle_gamma/alpha/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 0.6214910180706275
+    value: 0.5904866743756486
     method: maximum likelihood (Nelder-Mead on log alpha) of the interval mass F(y + 0.5) - F(max(y -
       0.5, 0)) of the y >= 1 training player-games, theta = mu / ((1 - pi) alpha) (ruling 2026-11-27)
     seasons:
@@ -179,7 +182,7 @@ values:
   fit:pv0/PRV-05/hurdle_gamma/alpha/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 1.5521331019107243
+    value: 1.3148465968132133
     method: maximum likelihood (Nelder-Mead on log alpha) of the interval mass F(y + 0.5) - F(max(y -
       0.5, 0)) of the y >= 1 training player-games, theta = mu / ((1 - pi) alpha) (ruling 2026-11-27)
     seasons:
@@ -201,29 +204,29 @@ values:
   fit:pv0/PRV-05/hurdle_gamma/alpha/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 1.6797391074087213
+    value: 1.4178170483321613
     method: maximum likelihood (Nelder-Mead on log alpha) of the interval mass F(y + 0.5) - F(max(y -
       0.5, 0)) of the y >= 1 training player-games, theta = mu / ((1 - pi) alpha) (ruling 2026-11-27)
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/hurdle_gamma/zero_mass/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 0.21334431630971992
+    value: 0.2129120879120879
     method: share of the group's training player-games with receiving yards <= 0 (its maximum-likelihood
       value)
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-06/shifted_gamma/alpha/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 1.8307349142547062
+    value: 1.855594542860242
     method: maximum likelihood (Nelder-Mead on log alpha and log(s - s_min)) of the interval mass F(y
       + 0.5) - F(y - 0.5), Y = G - s, theta = (mu + s) / alpha (ruling 2026-11-27)
     seasons:
@@ -234,7 +237,7 @@ values:
   fit:pv0/PRV-06/shifted_gamma/shift/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 4.830744079006338
+    value: 4.841922718568335
     method: maximum likelihood (Nelder-Mead on log alpha and log(s - s_min)) of the interval mass F(y
       + 0.5) - F(y - 0.5), Y = G - s, theta = (mu + s) / alpha (ruling 2026-11-27)
     seasons:
@@ -245,29 +248,29 @@ values:
   fit:pv0/PRV-06/shifted_gamma/alpha/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 1.9978881369636754
+    value: 1.9841708358465142
     method: maximum likelihood (Nelder-Mead on log alpha and log(s - s_min)) of the interval mass F(y
       + 0.5) - F(y - 0.5), Y = G - s, theta = (mu + s) / alpha (ruling 2026-11-27)
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/shifted_gamma/shift/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 5.566841877218155
+    value: 5.569861694875801
     method: maximum likelihood (Nelder-Mead on log alpha and log(s - s_min)) of the interval mass F(y
       + 0.5) - F(y - 0.5), Y = G - s, theta = (mu + s) / alpha (ruling 2026-11-27)
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/shifted_gamma/alpha/rushing_yards/TE:
     spec_id: PRV-06
     status: fitted
-    value: 31.81138995452601
+    value: 32.152570655665684
     method: maximum likelihood (Nelder-Mead on log alpha and log(s - s_min)) of the interval mass F(y
       + 0.5) - F(y - 0.5), Y = G - s, theta = (mu + s) / alpha (ruling 2026-11-27)
     seasons:
@@ -278,7 +281,7 @@ values:
   fit:pv0/PRV-06/shifted_gamma/shift/rushing_yards/TE:
     spec_id: PRV-06
     status: fitted
-    value: 5.824624783265863
+    value: 5.8261335570888235
     method: maximum likelihood (Nelder-Mead on log alpha and log(s - s_min)) of the interval mass F(y
       + 0.5) - F(y - 0.5), Y = G - s, theta = (mu + s) / alpha (ruling 2026-11-27)
     seasons:
@@ -289,7 +292,7 @@ values:
   fit:pv0/PRV-06/shifted_gamma/alpha/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 13.279995342961307
+    value: 13.322186866849039
     method: maximum likelihood (Nelder-Mead on log alpha and log(s - s_min)) of the interval mass F(y
       + 0.5) - F(y - 0.5), Y = G - s, theta = (mu + s) / alpha (ruling 2026-11-27)
     seasons:
@@ -300,7 +303,7 @@ values:
   fit:pv0/PRV-06/shifted_gamma/shift/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 12.746574059950644
+    value: 12.747771396700205
     method: maximum likelihood (Nelder-Mead on log alpha and log(s - s_min)) of the interval mass F(y
       + 0.5) - F(y - 0.5), Y = G - s, theta = (mu + s) / alpha (ruling 2026-11-27)
     seasons:
@@ -313,7 +316,7 @@ values:
     status: fitted
     value: 0.037072992694260426
     method: training mu decile 0 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -322,9 +325,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_01/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 3.893718603192299
+    value: 2.5595588661279844
     method: training mu decile 1 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -333,9 +336,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_02/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 5.724192024750313
+    value: 4.755626342780562
     method: training mu decile 2 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -344,9 +347,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_03/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 7.840415313714482
+    value: 6.991237738758208
     method: training mu decile 3 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -355,9 +358,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_04/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 10.321897268251707
+    value: 9.304449975020905
     method: training mu decile 4 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -366,9 +369,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_05/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 12.737485927227153
+    value: 11.85661208316355
     method: training mu decile 5 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -377,9 +380,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_06/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 15.264353681255166
+    value: 14.613959412229557
     method: training mu decile 6 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -388,9 +391,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_07/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 18.28117436688387
+    value: 17.720873606865446
     method: training mu decile 7 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -399,9 +402,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_08/receiving_yards/RB:
     spec_id: PRV-05
     status: fitted
-    value: 21.744402915878943
+    value: 21.402081353075605
     method: training mu decile 8 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -412,7 +415,7 @@ values:
     status: fitted
     value: 27.27566177913142
     method: training mu decile 9 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -423,7 +426,7 @@ values:
     status: fitted
     value: 52.992321674516596
     method: training mu decile 10 of 10 (linear interpolation; 0 and 10 are the min and max) over the
-      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -434,7 +437,7 @@ values:
     status: fitted
     value: 0.5288586259144914
     method: training mu decile 0 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -443,9 +446,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_01/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 8.908016841612415
+    value: 4.16331859614367
     method: training mu decile 1 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -454,9 +457,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_02/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 10.984290003676211
+    value: 6.182027997504458
     method: training mu decile 2 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -465,9 +468,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_03/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 13.354825037227943
+    value: 8.802952574940221
     method: training mu decile 3 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -476,9 +479,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_04/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 15.469193021575732
+    value: 11.99545238790356
     method: training mu decile 4 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -487,9 +490,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_05/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 18.233446247208597
+    value: 16.202987450429557
     method: training mu decile 5 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -498,9 +501,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_06/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 22.859831011083276
+    value: 21.061870976904817
     method: training mu decile 6 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -509,9 +512,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_07/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 28.615553465351773
+    value: 27.01523144326869
     method: training mu decile 7 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -520,9 +523,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_08/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 35.56371055275516
+    value: 34.94709351978954
     method: training mu decile 8 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -531,9 +534,9 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_09/receiving_yards/TE:
     spec_id: PRV-05
     status: fitted
-    value: 47.02470034809862
+    value: 46.53974179244442
     method: training mu decile 9 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -544,7 +547,7 @@ values:
     status: fitted
     value: 95.1272987901371
     method: training mu decile 10 of 10 (linear interpolation; 0 and 10 are the min and max) over the
-      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -553,130 +556,130 @@ values:
   fit:pv0/PRV-05/empirical_ratio/edge_00/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 1.3130201142907139
+    value: 0.22066061916440977
     method: training mu decile 0 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_01/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 13.463015724503334
+    value: 9.308875112917615
     method: training mu decile 1 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_02/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 18.89579770733012
+    value: 14.7715502726689
     method: training mu decile 2 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_03/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 23.609194904388424
+    value: 20.374050767055248
     method: training mu decile 3 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_04/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 28.610378330104975
+    value: 26.52956906691465
     method: training mu decile 4 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_05/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 34.97217159449929
+    value: 33.43771034143936
     method: training mu decile 5 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_06/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 42.2069547084364
+    value: 41.32749697967845
     method: training mu decile 6 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_07/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 50.49245594339583
+    value: 50.02514116563201
     method: training mu decile 7 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_08/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 59.80425582198408
+    value: 59.30369761650003
     method: training mu decile 8 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_09/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
-    value: 71.14047053230188
+    value: 71.09751863110026
     method: training mu decile 9 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-05/empirical_ratio/edge_10/receiving_yards/WR:
     spec_id: PRV-05
     status: fitted
     value: 114.45127161894297
     method: training mu decile 10 of 10 (linear interpolation; 0 and 10 are the min and max) over the
-      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 3642
+    n: 3640
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_00/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 0.35432884910104534
+    value: 0.30226294200393955
     method: training mu decile 0 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -685,9 +688,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_01/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 5.104598534310229
+    value: 4.1032601599891585
     method: training mu decile 1 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -696,9 +699,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_02/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 6.984533971334683
+    value: 5.880835387500295
     method: training mu decile 2 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -707,9 +710,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_03/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 8.857930123640434
+    value: 7.332635607963933
     method: training mu decile 3 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -718,9 +721,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_04/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 10.662653261551036
+    value: 9.101455449018337
     method: training mu decile 4 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -729,9 +732,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_05/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 13.245003923517935
+    value: 12.257539981221743
     method: training mu decile 5 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -740,9 +743,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_06/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 16.569443386844743
+    value: 15.695950829727787
     method: training mu decile 6 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -751,9 +754,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_07/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 20.058502335226404
+    value: 19.431960822951023
     method: training mu decile 7 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -762,9 +765,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_08/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 26.64943488377571
+    value: 25.78777527687089
     method: training mu decile 8 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -773,9 +776,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_09/rushing_yards/QB:
     spec_id: PRV-06
     status: fitted
-    value: 39.56855266524349
+    value: 38.95769307865453
     method: training mu decile 9 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -786,7 +789,7 @@ values:
     status: fitted
     value: 75.8365371055148
     method: training mu decile 10 of 10 (linear interpolation; 0 and 10 are the min and max) over the
-      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -795,130 +798,130 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_00/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 0.048566816067398766
+    value: 0.013154374916601614
     method: training mu decile 0 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_01/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 3.464115287905464
+    value: 2.6569524256583694
     method: training mu decile 1 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_02/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 9.84508335358327
+    value: 8.687505391998013
     method: training mu decile 2 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_03/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 16.15767507939763
+    value: 14.931480535972351
     method: training mu decile 3 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_04/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 21.747643372581848
+    value: 21.02096823777825
     method: training mu decile 4 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_05/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 32.15352826026893
+    value: 31.714751868986358
     method: training mu decile 5 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_06/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 42.11174513977771
+    value: 41.53599615696689
     method: training mu decile 6 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_07/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 50.0043945692171
+    value: 49.8355563088685
     method: training mu decile 7 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_08/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 57.731182444161824
+    value: 57.555374520436196
     method: training mu decile 8 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_09/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
-    value: 67.55785713126772
+    value: 67.55012622696964
     method: training mu decile 9 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_10/rushing_yards/RB:
     spec_id: PRV-06
     status: fitted
     value: 124.88916903078005
     method: training mu decile 10 of 10 (linear interpolation; 0 and 10 are the min and max) over the
-      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
-    n: 2322
+    n: 2316
     initial_value: null
   fit:pv0/PRV-06/empirical_ratio/edge_00/rushing_yards/TE:
     spec_id: PRV-06
     status: fitted
     value: 0.0009016611864904366
     method: training mu decile 0 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -929,7 +932,7 @@ values:
     status: fitted
     value: 0.011799648467755532
     method: training mu decile 1 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -940,7 +943,7 @@ values:
     status: fitted
     value: 0.048912549010836505
     method: training mu decile 2 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -951,7 +954,7 @@ values:
     status: fitted
     value: 0.06254218988533405
     method: training mu decile 3 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -962,7 +965,7 @@ values:
     status: fitted
     value: 0.07762149720205964
     method: training mu decile 4 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -973,7 +976,7 @@ values:
     status: fitted
     value: 0.10368226742105663
     method: training mu decile 5 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -982,9 +985,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_06/rushing_yards/TE:
     spec_id: PRV-06
     status: fitted
-    value: 0.1444253250078758
+    value: 0.14421490255819477
     method: training mu decile 6 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -993,9 +996,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_07/rushing_yards/TE:
     spec_id: PRV-06
     status: fitted
-    value: 0.18012117953511977
+    value: 0.17973392985802691
     method: training mu decile 7 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1004,9 +1007,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_08/rushing_yards/TE:
     spec_id: PRV-06
     status: fitted
-    value: 0.2356588716503995
+    value: 0.23473998436791002
     method: training mu decile 8 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1015,9 +1018,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_09/rushing_yards/TE:
     spec_id: PRV-06
     status: fitted
-    value: 0.6231386748259808
+    value: 0.5754407718670844
     method: training mu decile 9 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1028,7 +1031,7 @@ values:
     status: fitted
     value: 34.22144234336204
     method: training mu decile 10 of 10 (linear interpolation; 0 and 10 are the min and max) over the
-      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1039,7 +1042,7 @@ values:
     status: fitted
     value: 0.001846895956867752
     method: training mu decile 0 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1048,9 +1051,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_01/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 0.01651181676325837
+    value: 0.01650291406406154
     method: training mu decile 1 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1059,9 +1062,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_02/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 0.043591621405258504
+    value: 0.04343660071945683
     method: training mu decile 2 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1070,9 +1073,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_03/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 0.06067407358668133
+    value: 0.0604778813729916
     method: training mu decile 3 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1081,9 +1084,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_04/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 0.2111810675817563
+    value: 0.19006834294553385
     method: training mu decile 4 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1092,9 +1095,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_05/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 0.7066003285540257
+    value: 0.6517792063553195
     method: training mu decile 5 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1103,9 +1106,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_06/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 1.2041316691777617
+    value: 1.0995354382814155
     method: training mu decile 6 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1114,9 +1117,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_07/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 1.8458243021342637
+    value: 1.6892222730155002
     method: training mu decile 7 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1125,9 +1128,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_08/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 2.6330469781594754
+    value: 2.42383860319054
     method: training mu decile 8 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1136,9 +1139,9 @@ values:
   fit:pv0/PRV-06/empirical_ratio/edge_09/rushing_yards/WR:
     spec_id: PRV-06
     status: fitted
-    value: 4.054767199627056
+    value: 3.8171844957039585
     method: training mu decile 9 of 10 (linear interpolation; 0 and 10 are the min and max) over the group's
-      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1149,7 +1152,7 @@ values:
     status: fitted
     value: 33.92009109180768
     method: training mu decile 10 of 10 (linear interpolation; 0 and 10 are the min and max) over the
-      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 49ea367e0d027ae9ebbf676e27319872b243f055f914c69149060a04e9f35f48
+      group's training player-games with mu > 0; bin ratios in S2023_empirical_ratio.parquet sha256 23efb00a114082b8b19209aad634bb6f39978e93124bb5c9ab53670b5f3a52c6
     seasons:
     - 2021
     - 2022
@@ -1159,92 +1162,92 @@ missing:
   fit:pv0/PRV-04/negative_binomial/size/receptions/Other: fewer than 500 training player-games in the
     position group (n = 29)
   fit:pv0/PRV-05/compound/per_reception_mean/receiving_yards/Other: fewer than 500 training player-games
-    in the position group (n = 29)
+    in the position group (n = 28)
   fit:pv0/PRV-05/compound/per_reception_mean/receiving_yards/QB: fewer than 500 training player-games
     in the position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_00/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_00/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_01/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_01/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_02/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_02/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_03/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_03/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_04/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_04/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_05/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_05/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_06/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_06/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_07/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_07/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_08/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_08/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_09/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_09/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/empirical_ratio/edge_10/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/empirical_ratio/edge_10/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-05/hurdle_gamma/alpha/receiving_yards/Other: fewer than 500 training player-games in the
-    position group (n = 29)
+    position group (n = 28)
   fit:pv0/PRV-05/hurdle_gamma/alpha/receiving_yards/QB: fewer than 500 training player-games in the position
     group (n = 231)
   fit:pv0/PRV-05/hurdle_gamma/zero_mass/receiving_yards/Other: fewer than 500 training player-games in
-    the position group (n = 29)
+    the position group (n = 28)
   fit:pv0/PRV-05/hurdle_gamma/zero_mass/receiving_yards/QB: fewer than 500 training player-games in the
     position group (n = 231)
   fit:pv0/PRV-06/compound/carries_size/rushing_yards/Other: fewer than 500 training player-games in the
-    position group (n = 25)
+    position group (n = 23)
   fit:pv0/PRV-06/compound/carries_size/rushing_yards/TE: fewer than 500 training player-games in the position
     group (n = 294)
   fit:pv0/PRV-06/compound/per_carry_mean/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/compound/per_carry_mean/rushing_yards/TE: fewer than 500 training player-games in the
     position group (n = 294)
   fit:pv0/PRV-06/empirical_ratio/edge_00/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_01/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_02/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_03/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_04/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_05/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_06/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_07/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_08/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_09/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/empirical_ratio/edge_10/rushing_yards/Other: fewer than 500 training player-games in
-    the position group (n = 25)
+    the position group (n = 23)
   fit:pv0/PRV-06/shifted_gamma/alpha/rushing_yards/Other: fewer than 500 training player-games in the
-    position group (n = 25)
+    position group (n = 23)
   fit:pv0/PRV-06/shifted_gamma/shift/rushing_yards/Other: fewer than 500 training player-games in the
-    position group (n = 25)
+    position group (n = 23)
