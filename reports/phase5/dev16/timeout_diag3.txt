@@ -1,0 +1,9 @@
+﻿Q2 timeouts inside 120 s between two snaps: 716
+  role x running-clock snap before it: [('defense', False, 231), ('defense', True, 120), ('offense', False, 215), ('offense', True, 150)]
+  offense, by the snap's clock category: [('complete_inbounds', 94), ('incomplete', 90), ('out_of_bounds', 41), ('run_inbounds', 38), ('penalty', 30), ('score', 27), ('sack', 18), ('field_goal', 13), ('turnover', 6), ('punt', 5), ('try', 2), ('kickoff', 1)]
+Q4 timeouts inside 120 s between two snaps: 388
+  role x running-clock snap before it: [('defense', False, 93), ('defense', True, 138), ('offense', False, 100), ('offense', True, 57)]
+  offense, by the snap's clock category: [('incomplete', 30), ('complete_inbounds', 25), ('run_inbounds', 24), ('kickoff', 15), ('score', 13), ('out_of_bounds', 12), ('field_goal', 11), ('penalty', 7), ('punt', 7), ('kneel', 4), ('sack', 4), ('turnover', 3), ('try', 2)]
+all timeout rows inside 2:00 (any snap pairing): [(2.0, 794), (4.0, 428)]
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

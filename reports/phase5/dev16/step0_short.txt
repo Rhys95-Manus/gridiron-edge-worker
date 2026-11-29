@@ -1,0 +1,32 @@
+﻿season | running-clock pairs, no timeout (order) | of those runoff <= 10 s | share
+2016 | 1201 | 89 | 0.074
+2017 | 1204 | 127 | 0.105
+2018 | 1236 | 110 | 0.089
+2019 | 1236 | 129 | 0.104
+2020 | 1268 | 101 | 0.080
+2021 | 1318 | 108 | 0.082
+2022 | 1739 | 525 | 0.302
+  2022_01_CLE_CAR snap 1945.0:
+      (1945.0, 'pass', 77.0, 0.0, '(1:17) (Shotgun) 7-J.Brissett pass short left to 27-K.H')
+      (1980.0, 'run', 67.0, 0.0, '(1:07) 24-N.Chubb right guard to CAR 18 for 6 yards (95')
+      (2001.0, 'run', 47.0, 0.0, '(:47) (No Huddle) 24-N.Chubb right tackle pushed ob at ')
+      (2027.0, 'pass', 40.0, 0.0, '(:40) 68-M.Dunn reported in as eligible. 7-J.Brissett p')
+  2022_01_IND_HOU snap 1637.0:
+      (1637.0, 'pass', 57.0, 0.0, '(:57) (No Huddle, Shotgun) 2-M.Ryan sacked at HOU 37 fo')
+      (1678.0, 'no_play', 48.0, 0.0, '(:48) (Shotgun) PENALTY on IND-72-B.Smith, False Start,')
+      (1701.0, 'pass', 48.0, 0.0, '(:48) (Shotgun) 2-M.Ryan pass incomplete short left to ')
+      (1723.0, 'punt', 45.0, 0.0, '(:45) 6-M.Haack punts 28 yards to HOU 14, Center-46-L.R')
+  2022_01_LV_LAC snap 1546.0:
+      (1546.0, 'run', 100.0, 0.0, '(1:40) (No Huddle) 10-J.Herbert up the middle to LV 28 ')
+      (1567.0, 'pass', 98.0, 0.0, '(1:38) (Shotgun) 4-D.Carr sacked at LV 25 for -3 yards ')
+      (1586.0, 'pass', 57.0, 0.0, '(:57) (Shotgun) 4-D.Carr pass deep middle intended for ')
+      (1612.0, 'run', 45.0, 0.0, '(:45) (Shotgun) 30-A.Ekeler right tackle to LV 23 for 8')
+  2022_02_ARI_LV snap 1649.0:
+      (1649.0, 'run', 111.0, 0.0, '(1:51) (Shotgun) 28-J.Jacobs up the middle to LV 42 for')
+      (1688.0, 'run', 104.0, 0.0, '(1:44) (Shotgun) 28-J.Jacobs up the middle to LV 27 for')
+      (1709.0, 'pass', 73.0, 0.0, '(1:13) (No Huddle) 4-D.Carr pass short middle to 87-F.M')
+      (1733.0, 'run', 41.0, 0.0, '(:41) (No Huddle, Shotgun) 28-J.Jacobs right guard to L')
+2023 | 1779 | 584 | 0.328
+2024 | 1830 | 619 | 0.338
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

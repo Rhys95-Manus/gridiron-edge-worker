@@ -1,0 +1,14 @@
+﻿season | timeout rows | desc time parsed | row clock = desc | desc within prev/next snap clocks | share by play order | share by desc time | runoff without (order) | runoff without (desc)
+2016 | 1927 | 0.954 | 1.000 | 0.986 | 0.397 | 0.404 | 24.2 | 24.3
+2017 | 1985 | 0.950 | 1.000 | 0.980 | 0.394 | 0.408 | 25.8 | 26.1
+2018 | 2054 | 0.952 | 1.000 | 0.987 | 0.395 | 0.406 | 26.1 | 26.1
+2019 | 2018 | 0.930 | 1.000 | 0.981 | 0.386 | 0.394 | 26.4 | 26.7
+2020 | 2044 | 0.960 | 1.000 | 0.981 | 0.413 | 0.425 | 26.3 | 26.6
+2021 | 2179 | 0.965 | 1.000 | 0.984 | 0.401 | 0.414 | 26.4 | 26.2
+     2021 cross-tab (order, desc, n): [(False, False, 1285), (False, True, 33), (True, False, 6), (True, True, 878)]
+2022 | 2173 | 0.965 | 1.000 | 0.989 | 0.241 | 0.446 | 21.2 | 26.6
+     2022 cross-tab (order, desc, n): [(False, False, 1137), (False, True, 602), (True, False, 133), (True, True, 419)]
+2023 | 2115 | 0.963 | 1.000 | 0.992 | 0.214 | 0.435 | 20.8 | 26.5
+2024 | 2189 | 0.960 | 1.000 | 0.992 | 0.203 | 0.437 | 20.6 | 26.8
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

@@ -1,0 +1,32 @@
+﻿
+season | games | team-games | period | time left | attempts | made | per team-game
+2021 | 285 | 570 | end 1st half (Q2) | <=30 s | 67 | 52 | 0.1175
+2021 | 285 | 570 | end of game (Q4/OT) | 31-120 s | 4 | 4 | 0.0070
+2021 | 285 | 570 | end of game (Q4/OT) | <=30 s | 32 | 25 | 0.0561
+2021 | 285 | 570 | end of game (Q4/OT) | >120 s | 4 | 3 | 0.0070
+2021 | 285 | 570 | ALL | all | 107 | 84 (0.785) | 0.1877; mean kick distance 43.2; alive at end of half/game 0.832/tg
+2022 | 284 | 568 | end 1st half (Q2) | <=30 s | 64 | 52 | 0.1127
+2022 | 284 | 568 | end of game (Q4/OT) | 31-120 s | 2 | 2 | 0.0035
+2022 | 284 | 568 | end of game (Q4/OT) | <=30 s | 27 | 19 | 0.0475
+2022 | 284 | 568 | end of game (Q4/OT) | >120 s | 5 | 4 | 0.0088
+2022 | 284 | 568 | ALL | all | 98 | 77 (0.786) | 0.1725; mean kick distance 44.2; alive at end of half/game 0.803/tg
+2023 | 285 | 570 | end 1st half (Q2) | <=30 s | 52 | 40 | 0.0912
+2023 | 285 | 570 | end of game (Q4/OT) | 31-120 s | 2 | 2 | 0.0035
+2023 | 285 | 570 | end of game (Q4/OT) | <=30 s | 13 | 10 | 0.0228
+2023 | 285 | 570 | end of game (Q4/OT) | >120 s | 3 | 3 | 0.0053
+2023 | 285 | 570 | ALL | all | 70 | 55 (0.786) | 0.1228; mean kick distance 42.9; alive at end of half/game 0.821/tg
+2024 | 285 | 570 | end 1st half (Q2) | <=30 s | 69 | 54 | 0.1211
+2024 | 285 | 570 | end of game (Q4/OT) | 31-120 s | 7 | 6 | 0.0123
+2024 | 285 | 570 | end of game (Q4/OT) | <=30 s | 22 | 18 | 0.0386
+2024 | 285 | 570 | end of game (Q4/OT) | >120 s | 5 | 4 | 0.0088
+2024 | 285 | 570 | ALL | all | 103 | 82 (0.796) | 0.1807; mean kick distance 43.0; alive at end of half/game 0.807/tg
+2024 dev15 set | 270 | 540 | end 1st half (Q2) | <=30 s | 65 | 50 | 0.1204
+2024 dev15 set | 270 | 540 | end of game (Q4/OT) | 31-120 s | 7 | 6 | 0.0130
+2024 dev15 set | 270 | 540 | end of game (Q4/OT) | <=30 s | 21 | 17 | 0.0389
+2024 dev15 set | 270 | 540 | end of game (Q4/OT) | >120 s | 5 | 4 | 0.0093
+2024 dev15 set | 270 | 540 | ALL | all | 98 | 77 (0.786) | 0.1815; mean kick distance 43.0; alive at end of half/game 
+0.809/tg
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license 
+not stated by the source
+
+

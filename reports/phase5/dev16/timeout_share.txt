@@ -1,0 +1,12 @@
+﻿season | running-clock pairs | share with a timeout | Q2 share | Q4 share | runoff without (s)
+2016 | 1993 | 0.397 | 0.450 | 0.334 | 24.2
+2017 | 1987 | 0.394 | 0.447 | 0.326 | 25.8
+2018 | 2042 | 0.395 | 0.469 | 0.296 | 26.1
+2019 | 2014 | 0.386 | 0.459 | 0.299 | 26.4
+2020 | 2160 | 0.413 | 0.469 | 0.339 | 26.3
+2021 | 2202 | 0.401 | 0.476 | 0.308 | 26.4
+2022 | 2291 | 0.241 | 0.244 | 0.237 | 21.2
+2023 | 2262 | 0.214 | 0.210 | 0.217 | 20.8
+2024 | 2297 | 0.203 | 0.202 | 0.205 | 20.6
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

@@ -1,0 +1,20 @@
+﻿season | kind | n (togo 3-10) | O on the line | E expected | E - O inferred short | q = 1 - O/E
+2016 | run | 8542 | 161 | 320.4 | 159.4 | 0.498
+2016 | completion | 8073 | 261 | 501.2 | 240.2 | 0.479
+2017 | run | 8850 | 176 | 305.0 | 129.0 | 0.423
+2017 | completion | 7485 | 254 | 448.3 | 194.3 | 0.433
+2018 | run | 8385 | 142 | 334.1 | 192.1 | 0.575
+2018 | completion | 7920 | 264 | 567.9 | 303.9 | 0.535
+2019 | run | 8449 | 163 | 321.0 | 158.0 | 0.492
+2019 | completion | 7637 | 270 | 499.6 | 229.6 | 0.460
+2020 | run | 8586 | 173 | 288.1 | 115.1 | 0.399
+2020 | completion | 8435 | 378 | 456.2 | 78.2 | 0.171
+2021 | run | 8885 | 171 | 353.9 | 182.9 | 0.517
+2021 | completion | 8469 | 285 | 511.4 | 226.4 | 0.443
+2022 | run | 9401 | 160 | 386.9 | 226.9 | 0.586
+2022 | completion | 8276 | 269 | 526.1 | 257.1 | 0.489
+2023 | run | 9121 | 134 | 314.3 | 180.3 | 0.574
+2023 | completion | 8430 | 258 | 521.1 | 263.1 | 0.505
+2024 | run | 9012 | 150 | 496.3 | 346.3 | 0.698
+2024 | completion | 8036 | 218 | 480.2 | 262.2 | 0.546
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

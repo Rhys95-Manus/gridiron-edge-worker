@@ -1,0 +1,6 @@
+﻿season | window | behind err (n) | short err (n) | intermediate err (n) | deep err (n) | test would pass?
+2021 | S2021 | -0.008 (2369) | +0.031 (6240) | -0.040 (1888) | +0.460 (735) | yes
+2022 | S2022 | +0.244 (2345) | +0.130 (5994) | +0.144 (1969) | +1.415 (694) | no
+2023 | S2023 | +0.197 (2561) | +0.204 (5945) | -0.112 (1937) | +0.243 (720) | yes
+2024 | S2024 | -0.673 (2428) | +0.116 (5850) | +0.213 (1903) | +0.507 (685) | no
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

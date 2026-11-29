@@ -1,0 +1,16 @@
+﻿2024: mean runoff (s) inside 2:00 of Q2/Q4 by clock category, timeout between? (n)
+  run_inbounds       no timeout [('run_inbounds', False, 628, 22.4, 22.0)]  timeout [('run_inbounds', True, 201, 15.9, 6.0)]
+  complete_inbounds  no timeout [('complete_inbounds', False, 870, 18.0, 18.0)]  timeout [('complete_inbounds', True, 180, 13.5, 9.0)]
+  sack               no timeout [('sack', False, 122, 15.5, 7.5)]  timeout [('sack', True, 37, 10.9, 7.0)]
+  incomplete         no timeout [('incomplete', False, 787, 4.8, 5.0)]  timeout [('incomplete', True, 208, 4.9, 5.0)]
+  out_of_bounds      no timeout [('out_of_bounds', False, 386, 6.3, 6.0)]  timeout [('out_of_bounds', True, 84, 6.2, 6.0)]
+  penalty            no timeout [('penalty', False, 248, 3.8, 4.0)]  timeout [('penalty', True, 80, 2.9, 3.0)]
+2016-2023: mean runoff (s) inside 2:00 of Q2/Q4 by clock category, timeout between? (n)
+  run_inbounds       no timeout [('run_inbounds', False, 3336, 27.6, 28.0)]  timeout [('run_inbounds', True, 2637, 12.2, 6.0)]
+  complete_inbounds  no timeout [('complete_inbounds', False, 5839, 21.4, 21.0)]  timeout [('complete_inbounds', True, 2622, 10.3, 7.0)]
+  sack               no timeout [('sack', False, 643, 20.7, 21.0)]  timeout [('sack', True, 560, 9.9, 7.0)]
+  incomplete         no timeout [('incomplete', False, 7068, 5.0, 5.0)]  timeout [('incomplete', True, 830, 5.1, 5.0)]
+  out_of_bounds      no timeout [('out_of_bounds', False, 3756, 6.2, 6.0)]  timeout [('out_of_bounds', True, 356, 6.4, 6.0)]
+  penalty            no timeout [('penalty', False, 2260, 4.2, 4.0)]  timeout [('penalty', True, 232, 4.2, 4.0)]
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

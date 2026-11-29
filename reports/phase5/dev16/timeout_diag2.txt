@@ -1,0 +1,12 @@
+﻿timeout rows with a null posteam: 794 of 794
+offense-halves reaching an eligible snap with no timeout: 89
+  their timeouts inside 120 s: 216 (2.43 each); on offense 162, on defense 54
+  by the previous play's type (offense timeouts): [('pass', 112), ('run', 21), ('no_play', 15), ('field_goal', 13), (None, 1)]
+  all Q2 offense timeouts inside 120 s: 412; by previous play type: [('pass', 267), ('run', 53), ('no_play', 41), ('field_goal', 39), ('punt', 4), (None, 3), ('qb_kneel', 2), ('extra_point', 2), ('kickoff', 1)]
+
+offense timeout rate per running-clock play inside 120 s of Q2 (offense has a timeout; sim flat [0.14, 0.145, 0.139] by trailing/tied/leading):
+  drive reaches an eligible snap, kneel, plays, rate: (False, False, 625, 0.058)
+  drive reaches an eligible snap, kneel, plays, rate: (True, False, 557, 0.153)
+  drives reaching an eligible snap: 161; running-clock plays with a timeout left per drive 3.46; offense timeouts per drive 0.53
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

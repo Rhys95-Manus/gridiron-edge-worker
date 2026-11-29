@@ -1,0 +1,11 @@
+[2026-11-22T14:30:08] waiting for a COLLECT end after 11/23/2026 02:00:00 +00:00
+[2026-11-22T21:05:25] collector pull ended; starting
+[2026-11-22T21:05:36] before runs: available_MB=6992 python_processes=0
+[2026-11-22T21:05:36] start 2021
+[2026-11-22T22:11:48] end 2021 exit=0 minutes=66.2 peak_python_MB=19704 min_available_MB=521
+[2026-11-22T22:11:48] start 2022
+[2026-11-22T23:21:06] end 2022 exit=0 minutes=69.3 peak_python_MB=20533 min_available_MB=513
+[2026-11-22T23:21:06] start 2023
+[2026-11-23T00:30:23] end 2023 exit=0 minutes=69.3 peak_python_MB=20865 min_available_MB=553
+[2026-11-23T00:30:23] start 2024
+[2026-11-23T01:35:33] end 2024 exit=0 minutes=65.2 peak_python_MB=20707 min_available_MB=495

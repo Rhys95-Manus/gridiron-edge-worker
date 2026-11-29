@@ -1,0 +1,12 @@
+﻿season | pairs no timeout | mean runoff (s) | share <= 10 s | pairs with a timeout between per game
+2016 | 19004 | 36.4 | 0.023 | 2.64
+2017 | 19061 | 36.5 | 0.023 | 2.75
+2018 | 18645 | 36.8 | 0.023 | 2.93
+2019 | 18920 | 36.9 | 0.022 | 2.73
+2020 | 19318 | 36.7 | 0.023 | 2.57
+2021 | 20343 | 37.1 | 0.020 | 2.69
+2022 | 20484 | 36.7 | 0.025 | 1.99
+2023 | 20650 | 36.6 | 0.026 | 1.84
+2024 | 20501 | 36.8 | 0.026 | 1.82
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

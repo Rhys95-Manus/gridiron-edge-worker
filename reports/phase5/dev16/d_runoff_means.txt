@@ -1,0 +1,16 @@
+﻿window | category (inside 2:00) | before s | after s
+S2021 | run_inbounds | 29.5 | 29.5
+S2021 | complete_inbounds | 22.7 | 22.7
+S2021 | sack | 23.1 | 23.1
+S2022 | run_inbounds | 30.4 | 30.4
+S2022 | complete_inbounds | 22.8 | 22.8
+S2022 | sack | 25.0 | 25.0
+S2023 | run_inbounds | 27.4 | 30.3
+S2023 | complete_inbounds | 21.2 | 22.7
+S2023 | sack | 20.7 | 24.2
+S2024 | run_inbounds | 23.5 | 30.6
+S2024 | complete_inbounds | 19.1 | 22.8
+S2024 | sack | 16.4 | 24.1
+live | run_inbounds | 21.8 | 30.5
+live | complete_inbounds | 18.3 | 22.5
+live | sack | 16.2 | 25.4

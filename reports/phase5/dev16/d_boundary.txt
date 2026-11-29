@@ -1,0 +1,12 @@
+﻿season | timeouts (row order) | drop events | row timeouts with no matching drop | drop events with no matching row | share of row-order timeouts that disagree
+2016 | 1955 | 1957 | 30 | 32 | 0.015
+2017 | 2006 | 2022 | 48 | 64 | 0.024
+2018 | 2094 | 2100 | 35 | 41 | 0.017
+2019 | 2033 | 2035 | 46 | 48 | 0.023
+2020 | 2063 | 2068 | 48 | 53 | 0.023
+2021 | 2218 | 2238 | 46 | 66 | 0.021
+2022 | 2210 | 2213 | 1553 | 1556 | 0.703
+2023 | 2132 | 2123 | 1618 | 1609 | 0.759
+2024 | 2214 | 2210 | 1734 | 1730 | 0.783
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

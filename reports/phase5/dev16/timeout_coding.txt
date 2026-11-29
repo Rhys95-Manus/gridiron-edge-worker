@@ -1,0 +1,12 @@
+﻿season | games | timeout rows/game | null timeout_team | null posteam | play_type of timeout rows | Q2 inside 2:00 per game
+2016 | 267 | 7.32 | 0.000 | 0.954 | [('no_play', 1869), ('pass', 62), ('run', 22)] | 2.19
+2017 | 267 | 7.52 | 0.000 | 0.951 | [('no_play', 1912), ('pass', 74), ('run', 14)] | 2.33
+2018 | 267 | 7.85 | 0.000 | 0.953 | [('no_play', 1999), ('pass', 67), ('run', 24)] | 2.47
+2019 | 267 | 7.61 | 0.000 | 0.931 | [('no_play', 1916), ('pass', 97), ('run', 15)] | 2.37
+2020 | 269 | 7.67 | 0.000 | 0.960 | [('no_play', 1983), ('pass', 58), ('run', 20)] | 2.70
+2021 | 285 | 7.78 | 0.000 | 0.966 | [('no_play', 2143), ('pass', 51), ('run', 23)] | 2.64
+2022 | 284 | 7.79 | 0.000 | 0.965 | [('no_play', 2136), ('pass', 59), ('run', 13)] | 2.68
+2023 | 285 | 7.48 | 0.000 | 0.963 | [('no_play', 2054), ('pass', 67), ('run', 10)] | 2.74
+2024 | 285 | 7.77 | 0.000 | 0.961 | [('no_play', 2128), ('pass', 63), ('run', 20)] | 2.91
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

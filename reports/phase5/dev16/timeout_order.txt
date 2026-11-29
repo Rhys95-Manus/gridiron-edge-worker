@@ -1,0 +1,10 @@
+﻿2020: Q2 late timeout rows 726; clock equals previous snap's 0.008, next snap's 0.919; timeout rows with a snap flagged timeout too: 79
+   top desc starts: [('Timeout #2 by DET at 00:', 12), ('Timeout #2 by CLE at 00:', 11), ('Timeout #2 by BAL at 00:', 10), ('Timeout #2 by BUF at 00:', 10)]
+2021: Q2 late timeout rows 753; clock equals previous snap's 0.004, next snap's 0.919; timeout rows with a snap flagged timeout too: 75
+   top desc starts: [('Timeout #2 by BUF at 00:', 12), ('Timeout #2 by LAC at 00:', 11), ('Timeout #1 by BAL at 00:', 10), ('Timeout #3 by MIA at 00:', 10)]
+2022: Q2 late timeout rows 761; clock equals previous snap's 0.802, next snap's 0.146; timeout rows with a snap flagged timeout too: 74
+   top desc starts: [('Timeout #2 by NYJ at 00:', 14), ('Timeout #2 by PHI at 00:', 13), ('Timeout #2 by JAX at 00:', 12), ('Timeout #2 by MIN at 00:', 10)]
+2023: Q2 late timeout rows 780; clock equals previous snap's 0.840, next snap's 0.100; timeout rows with a snap flagged timeout too: 77
+   top desc starts: [('Timeout #2 by DAL at 00:', 12), ('Timeout #2 by BAL at 00:', 11), ('Timeout #2 by NYJ at 00:', 11), ('Timeout #2 by MIN at 00:', 10)]
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

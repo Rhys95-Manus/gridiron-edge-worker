@@ -1,0 +1,38 @@
+﻿68 games, 136 team-games
+
+| per team-game | dev16 | dev17 | actual | dev17 − actual |
+|---|---|---|---|---|
+| points | 21.171 | 21.210 | 23.221 | -2.010 |
+| drives | 11.133 | 11.202 | 10.662 | +0.541 |
+| punts | 4.243 | 4.251 | 3.574 | +0.678 |
+| FG attempts | 1.822 | 1.832 | 1.971 | -0.138 |
+| possessions alive at end of half/game | 0.954 | 0.950 | 0.824 | +0.127 |
+
+Q7 outcome check (reported, not gated): per team-game, by seconds left in the half
+| seconds | eligible snaps dev16 | dev17 | actual | attempts dev17 | actual |
+|---|---|---|---|---|---|
+| 0-5 | 0.051 | 0.062 | 0.103 | 0.051 | 0.081 |
+| 6-10 | 0.055 | 0.071 | 0.118 | 0.015 | 0.029 |
+| 11-20 | 0.111 | 0.146 | 0.309 | 0.001 | 0.000 |
+| 21-30 | 0.112 | 0.135 | 0.287 | 0.000 | 0.000 |
+| all | 0.329 | 0.413 | 0.816 | 0.067 | 0.110 |
+dev16 early-down attempts (total only): 0.057; dev17 0.067
+
+split by offense timeout left: eligible snaps per team-game
+| seconds | timeout | dev16 | dev17 | actual | attempts dev17 | actual |
+|---|---|---|---|---|---|---|
+| 0-5 | no | 0.002 | 0.030 | 0.074 | 0.022 | 0.051 |
+| 0-5 | yes | 0.049 | 0.032 | 0.029 | 0.029 | 0.029 |
+| 6-10 | no | 0.002 | 0.031 | 0.059 | 0.008 | 0.015 |
+| 6-10 | yes | 0.054 | 0.040 | 0.059 | 0.007 | 0.015 |
+| 11-20 | no | 0.003 | 0.053 | 0.184 | 0.001 | 0.000 |
+| 11-20 | yes | 0.108 | 0.093 | 0.125 | 0.000 | 0.000 |
+| 21-30 | no | 0.003 | 0.035 | 0.044 | 0.000 | 0.000 |
+| 21-30 | yes | 0.109 | 0.100 | 0.243 | 0.000 | 0.000 |
+
+timeouts left at the first scrimmage snap inside 2:00, per team-game (sum over the half's teams / team-games)
+  Q2: dev16 nan, dev17 2.507, actual 2.478
+  Q4: dev16 nan, dev17 1.879, actual 1.963
+dev17 timeouts called inside 2:00 per team-game: {'Q2 off': 0.879, 'Q2 def': 0.465, 'Q4 off': 0.422, 'Q4 def': 0.515}
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

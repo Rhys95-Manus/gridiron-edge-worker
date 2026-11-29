@@ -1,0 +1,27 @@
+﻿A. S2024 timeout_rate [half Q2/Q4][offense/defense][trailing, tied, leading]:
+[[[0.14  0.145 0.139]
+  [0.137 0.097 0.1  ]]
+
+ [[0.106 0.148 0.058]
+  [0.305 0.254 0.069]]]
+   two_minute_seconds 120, spike_rate 0.039
+
+B. timeouts left at the first Q2 snap inside 120 s, per team (540 team-halves; sim: always 3):
+    [(0.0, 4, 0.007), (1.0, 39, 0.072), (2.0, 174, 0.322), (3.0, 323, 0.598)] mean 2.511
+   4th quarter: mean 1.900, shares [(0.0, 76), (1.0, 110), (2.0, 146), (3.0, 208)]
+
+C. Q2 inside 120 s, offense with a timeout, after a running-clock play: 1182 plays, timeout rate 0.102 (sim flat by state: [0.14  0.145 0.139])
+   by state: [('leading', 523, 0.111), ('tied', 83, 0.12), ('trailing', 576, 0.092)]
+   seconds x inside the 40: (sec, in40, plays, rate)
+     ('0-30', False, 91, 0.286)
+     ('0-30', True, 77, 0.299)
+     ('31-60', False, 184, 0.12)
+     ('31-60', True, 137, 0.241)
+     ('61-120', False, 434, 0.021)
+     ('61-120', True, 259, 0.031)
+E. defense with a timeout: 1175 plays, rate 0.085 (sim flat by state [0.137 0.097 0.1  ]); by seconds: [('0-30', 172, 0.058), ('31-60', 321, 0.075), ('61-120', 682, 0.097)]
+
+D. Q2 eligible snaps 387 (0.717/tg); with no offense timeout 188 (0.348/tg); that offense's timeouts at 2:00: [(0.0, 4), (1.0, 11), (2.0, 72), (3.0, 101)]
+   distinct offense-halves among them 89 (0.165/tg)
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

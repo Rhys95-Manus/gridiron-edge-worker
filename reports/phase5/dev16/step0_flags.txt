@@ -1,0 +1,12 @@
+﻿season | run/pass plays | out_of_bounds flag rate | desc says ob | flag null rate | timeouts inside 2:00 Q2/Q4 by preceding snap category (top 5 shares)
+2016 | 33790 | 0.105 | 0.107 | 0.000 | n 919: [('complete_inbounds', 0.416), ('run_inbounds', 0.358), ('sack', 0.073), ('incomplete', 0.055), ('out_of_bounds', 0.037)]
+2017 | 33506 | 0.103 | 0.105 | 0.000 | n 926: [('complete_inbounds', 0.379), ('run_inbounds', 0.355), ('sack', 0.098), ('incomplete', 0.066), ('out_of_bounds', 0.029)]
+2018 | 33292 | 0.112 | 0.114 | 0.000 | n 948: [('complete_inbounds', 0.384), ('run_inbounds', 0.367), ('sack', 0.083), ('incomplete', 0.062), ('out_of_bounds', 0.033)]
+2019 | 33513 | 0.108 | 0.109 | 0.000 | n 944: [('run_inbounds', 0.369), ('complete_inbounds', 0.35), ('incomplete', 0.092), ('sack', 0.086), ('out_of_bounds', 0.031)]
+2020 | 34241 | 0.113 | 0.114 | 0.000 | n 1066: [('complete_inbounds', 0.378), ('run_inbounds', 0.363), ('sack', 0.074), ('incomplete', 0.071), ('out_of_bounds', 0.035)]
+2021 | 35766 | 0.109 | 0.111 | 0.000 | n 1084: [('complete_inbounds', 0.373), ('run_inbounds', 0.349), ('sack', 0.081), ('incomplete', 0.081), ('out_of_bounds', 0.04)]
+2022 | 35430 | 0.108 | 0.109 | 0.000 | n 1103: [('run_inbounds', 0.25), ('complete_inbounds', 0.19), ('incomplete', 0.183), ('out_of_bounds', 0.073), ('punt', 0.061)]
+2023 | 35600 | 0.109 | 0.110 | 0.000 | n 1076: [('run_inbounds', 0.225), ('incomplete', 0.191), ('complete_inbounds', 0.165), ('punt', 0.076), ('out_of_bounds', 0.069)]
+2024 | 35050 | 0.106 | 0.108 | 0.000 | n 1114: [('incomplete', 0.196), ('run_inbounds', 0.19), ('complete_inbounds', 0.168), ('out_of_bounds', 0.079), ('penalty', 0.075)]
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

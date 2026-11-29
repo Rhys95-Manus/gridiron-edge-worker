@@ -1,0 +1,28 @@
+2026-11-23T05:30:29+00:00 2024_01_BAL_KC: skipped: PRJ-02 kickoff era: 0 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:29+00:00 2024_01_GB_PHI: skipped: PRJ-02 kickoff era: 0 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:29+00:00 2024_01_ARI_BUF: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:29+00:00 2024_01_CAR_NO: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:30+00:00 2024_01_HOU_IND: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:30+00:00 2024_01_JAX_MIA: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:30+00:00 2024_01_MIN_NYG: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:30+00:00 2024_01_NE_CIN: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:30+00:00 2024_01_PIT_ATL: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:30+00:00 2024_01_TEN_CHI: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:31+00:00 2024_01_DEN_SEA: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:31+00:00 2024_01_LV_LAC: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:31+00:00 2024_01_DAL_CLE: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:31+00:00 2024_01_WAS_TB: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:30:31+00:00 2024_01_LA_DET: skipped: PRJ-02 kickoff era: 23 kickoffs (not late) under the game's kickoff rules before the game; the table needs 30
+2026-11-23T05:32:23+00:00 2024: 25/285 games (05:32:23Z)
+2026-11-23T05:37:16+00:00 2024: 50/285 games (05:37:16Z)
+2026-11-23T05:42:08+00:00 2024: 75/285 games (05:42:08Z)
+2026-11-23T05:47:44+00:00 2024: 100/285 games (05:47:44Z)
+2026-11-23T05:52:51+00:00 2024: 125/285 games (05:52:51Z)
+2026-11-23T05:58:17+00:00 2024: 150/285 games (05:58:17Z)
+2026-11-23T06:04:13+00:00 2024: 175/285 games (06:04:13Z)
+2026-11-23T06:10:47+00:00 2024: 200/285 games (06:10:47Z)
+2026-11-23T06:17:15+00:00 2024: 225/285 games (06:17:15Z)
+2026-11-23T06:24:57+00:00 2024: 250/285 games (06:24:57Z)
+2026-11-23T06:32:13+00:00 2024: 275/285 games (06:32:13Z)
+wrote C:\gridiron-edge-worker\data\sim_runs\phase5-gate1\season=2024.parquet
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

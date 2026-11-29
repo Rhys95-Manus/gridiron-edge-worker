@@ -1,0 +1,59 @@
+﻿seasons in the refit work folder: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+season 2016: 6 versions read; digest matches the refit: True
+season 2017: 9 versions read; digest matches the refit: True
+season 2018: 9 versions read; digest matches the refit: True
+season 2019: 9 versions read; digest matches the refit: True
+season 2020: 9 versions read; digest matches the refit: True
+season 2021: 9 versions read; digest matches the refit: True
+season 2022: 9 versions read; digest matches the refit: True
+season 2023: 9 versions read; digest matches the refit: True
+season 2024: 9 versions read; digest matches the refit: True
+
+every dataset version read (label):
+   era5_game_window/2016@20261023T223344Z
+   era5_game_window/2017@20261023T223704Z
+   era5_game_window/2018@20261023T231523Z
+   era5_game_window/2019@20261023T231845Z
+   era5_game_window/2020@20261023T232211Z
+   era5_game_window/2021@20261023T232507Z
+   era5_game_window/2022@20261023T232829Z
+   era5_game_window/2023@20261023T233147Z
+   era5_game_window/2024@20261023T233506Z
+   injuries/2016@20260929T185907Z
+   injuries/2017@20260929T185908Z
+   injuries/2018@20260929T185908Z
+   injuries/2019@20260929T185908Z
+   injuries/2020@20260929T185908Z
+   injuries/2021@20260929T185908Z
+   injuries/2022@20260929T185909Z
+   injuries/2023@20260929T185909Z
+   injuries/2024@20260929T185909Z
+   pbp/2016@20260929T185719Z
+   pbp/2017@20260929T185727Z
+   pbp/2018@20260929T185735Z
+   pbp/2019@20260929T185743Z
+   pbp/2020@20260929T185751Z
+   pbp/2021@20260929T185758Z
+   pbp/2022@20260929T185806Z
+   pbp/2023@20260929T185814Z
+   pbp/2024@20260929T185827Z
+   players/0@20261002T234142Z
+   schedules/2016@20260929T185907Z
+   schedules/2017@20260929T185907Z
+   schedules/2018@20260929T185907Z
+   schedules/2019@20260929T185907Z
+   schedules/2020@20260929T185907Z
+   schedules/2021@20260929T185907Z
+   schedules/2022@20260929T185907Z
+   schedules/2023@20260929T185907Z
+   schedules/2024@20260929T185907Z
+   snap_counts/2016@20260929T185855Z
+   snap_counts/2017@20260929T185855Z
+   snap_counts/2018@20260929T185855Z
+   snap_counts/2019@20260929T185856Z
+   snap_counts/2020@20260929T185856Z
+   snap_counts/2021@20260929T185856Z
+   snap_counts/2022@20260929T185857Z
+   snap_counts/2023@20260929T185857Z
+   snap_counts/2024@20260929T185857Z
+any label naming 2025: False

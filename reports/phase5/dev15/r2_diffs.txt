@@ -1,0 +1,8 @@
+﻿season | down group | n | sim mean | actual mean | diff | tolerance | pass
+2024 | 1st | 6986 | 4.373 | 4.488 | -0.115 | 0.20 | yes
+2024 | 2nd | 3840 | 4.224 | 4.342 | -0.118 | 0.20 | yes
+2024 | 3rd/4th | 449 | 5.194 | 5.394 | -0.200 | 0.75 | yes
+2023 | 1st | 6779 | 4.441 | 4.339 | +0.102 | 0.20 | yes
+2023 | 2nd | 4040 | 4.387 | 4.134 | +0.254 | 0.20 | NO
+2023 | 3rd/4th | 391 | 5.603 | 4.859 | +0.744 | 0.75 | yes
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

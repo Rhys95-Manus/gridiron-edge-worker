@@ -1,0 +1,38 @@
+﻿
+2021 game 2021_01_ARI_TEN: late Q2 rows
+   (1920.0, 'pass', 120.0, 0.0, '(2:00) (Shotgun) 1-K.Murray pass short left to 2-C.Edmonds to TEN 16 f')
+   (1955.0, 'run', 115.0, 0.0, '(1:55) 6-J.Conner right end pushed ob at TEN 2 for 6 yards (37-A.Hooke')
+   (1981.0, 'run', 109.0, 0.0, '(1:49) 1-K.Murray right end for 2 yards, TOUCHDOWN.')
+   (2003.0, 'extra_point', 104.0, 0.0, '5-M.Prater extra point is GOOD, Center-46-A.Brewer, Holder-14-A.Lee. P')
+   (2030.0, 'kickoff', 104.0, 0.0, '5-M.Prater kicks 60 yards from ARI 40 to end zone, Touchback.')
+   (2050.0, 'pass', 104.0, 0.0, '(1:44) (Shotgun) 17-R.Tannehill pass short middle to 2-J.Jones to TEN ')
+   (2074.0, 'run', 83.0, 0.0, '(1:23) (No Huddle, Shotgun) 17-R.Tannehill scrambles up the middle to ')
+   (2095.0, 'pass', 61.0, 0.0, '(1:01) (No Huddle, Shotgun) 17-R.Tannehill pass short middle to 28-J.M')
+   (2119.0, 'pass', 42.0, 0.0, '(:42) (No Huddle, Shotgun) 17-R.Tannehill pass short right to 86-A.Fir')
+   (2148.0, 'pass', 37.0, 0.0, '(:37) (Shotgun) 17-R.Tannehill pass short left to 86-A.Firkser to ARI ')
+   (2172.0, 'no_play', 33.0, 1.0, 'Timeout #2 by TEN at 00:33.')
+   (2189.0, 'no_play', 33.0, 0.0, '(:33) (Shotgun) 17-R.Tannehill pass incomplete short left to 2-J.Jones')
+   (2222.0, 'pass', 28.0, 0.0, '(:28) (Shotgun) 17-R.Tannehill pass incomplete short left to 2-J.Jones')
+   (2244.0, 'pass', 24.0, 0.0, '(:24) (Shotgun) 17-R.Tannehill pass incomplete deep right to 11-A.Brow')
+   (2266.0, 'field_goal', 19.0, 0.0, '(:19) 8-M.Badgley 46 yard field goal is No Good, Wide Left, Center-46-')
+   (2287.0, 'pass', 14.0, 0.0, '(:14) (Shotgun) 1-K.Murray pass short left to 4-R.Moore to ARI 48 for ')
+   (2311.0, 'no_play', 8.0, 1.0, 'Timeout #3 by ARI at 00:08.')
+   (2328.0, 'no_play', 8.0, 1.0, 'Timeout #3 by TEN at 00:08.')
+   (2345.0, 'pass', 8.0, 0.0, '(:08) (Shotgun) 1-K.Murray pass incomplete short left to 10-D.Hopkins.')
+   (2367.0, 'pass', 2.0, 0.0, '(:02) (Shotgun) 1-K.Murray pass short middle to 2-C.Edmonds to TEN 16 ')
+   (2391.0, None, 0.0, None, 'END QUARTER 2')
+
+2022 game 2022_01_BAL_NYJ: late Q2 rows
+   (1779.0, 'pass', 120.0, 0.0, '(2:00) (Shotgun) 19-J.Flacco pass short left to 10-B.Berrios to BAL 32')
+   (1803.0, 'run', 86.0, 0.0, '(1:26) 20-Br.Hall left tackle to BAL 27 for 5 yards (93-C.Campbell).')
+   (1824.0, 'no_play', 80.0, 1.0, 'Timeout #2 by BAL at 01:20.')
+   (1841.0, 'run', 80.0, 0.0, '(1:20) (Shotgun) 32-Mi.Carter up the middle to BAL 27 for no gain (50-')
+   (1862.0, 'no_play', 76.0, 1.0, 'Timeout #3 by BAL at 01:16.')
+   (1879.0, 'pass', 76.0, 0.0, '(1:16) (Shotgun) 19-J.Flacco pass short right to 83-T.Conklin to BAL 2')
+   (1919.0, 'field_goal', 28.0, 0.0, '(:28) 6-G.Zuerlein 45 yard field goal is GOOD, Center-42-T.Hennessy, H')
+   (1971.0, 'kickoff', 24.0, 0.0, '6-G.Zuerlein kicks 65 yards from NYJ 35 to end zone, Touchback.')
+   (1986.0, 'no_play', 28.0, 1.0, 'Timeout #1 by NYJ at 00:28.')
+   (1994.0, 'run', 24.0, 0.0, '(:24) (Shotgun) 43-J.Hill left guard to BAL 28 for 3 yards (30-M.Carte')
+   (2015.0, None, 0.0, None, 'END QUARTER 2')
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

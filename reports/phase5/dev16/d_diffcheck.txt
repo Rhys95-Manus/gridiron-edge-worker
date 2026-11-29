@@ -1,0 +1,74 @@
+﻿
+S2021: league arrays 128, changed 0; params entries 3122, changed 1
+  params code_commit: '69f2d5a2be9d06109dc8f7224f6e4b5074e2371c+uncommitted' -> '9c7929ddaec95308f1b96944a13175ac6a3edeaf+uncommitted'
+
+S2022: league arrays 128, changed 0; params entries 3188, changed 1
+  params code_commit: '69f2d5a2be9d06109dc8f7224f6e4b5074e2371c+uncommitted' -> '9c7929ddaec95308f1b96944a13175ac6a3edeaf+uncommitted'
+
+S2023: league arrays 128, changed 6; params entries 3466, changed 1
+  ok  array clock.cum: shape (294271,) -> (294150,)
+  ok  array clock.hi: max |diff| 430, 28 of 28 entries
+  ok  array clock.lo: max |diff| 430, 27 of 28 entries
+  ok  array clock.n: max |diff| 215, 26 of 28 entries
+  ok  array clock.values: shape (294271,) -> (294150,)
+  ok  array timeout_rate: max |diff| 0.0976353, 12 of 12 entries
+  params code_commit: '69f2d5a2be9d06109dc8f7224f6e4b5074e2371c+uncommitted' -> '9c7929ddaec95308f1b96944a13175ac6a3edeaf+uncommitted'
+  timeout_rate before
+ [[[0.253 0.246 0.231]
+  [0.195 0.17  0.151]]
+
+ [[0.178 0.247 0.086]
+  [0.449 0.303 0.091]]] 
+  after
+ [[[0.317 0.314 0.287]
+  [0.235 0.202 0.182]]
+
+ [[0.219 0.345 0.113]
+  [0.538 0.385 0.117]]]
+  spike_rate 0.0448 -> 0.0448
+
+S2024: league arrays 128, changed 6; params entries 3520, changed 1
+  ok  array clock.cum: shape (337845,) -> (337627,)
+  ok  array clock.hi: max |diff| 857, 28 of 28 entries
+  ok  array clock.lo: max |diff| 857, 27 of 28 entries
+  ok  array clock.n: max |diff| 423, 26 of 28 entries
+  ok  array clock.values: shape (337845,) -> (337627,)
+  ok  array timeout_rate: max |diff| 0.214768, 12 of 12 entries
+  params code_commit: '69f2d5a2be9d06109dc8f7224f6e4b5074e2371c+uncommitted' -> '9c7929ddaec95308f1b96944a13175ac6a3edeaf+uncommitted'
+  timeout_rate before
+ [[[0.14  0.145 0.139]
+  [0.137 0.097 0.1  ]]
+
+ [[0.106 0.148 0.058]
+  [0.305 0.254 0.069]]] 
+  after
+ [[[0.296 0.349 0.312]
+  [0.263 0.21  0.221]]
+
+ [[0.233 0.328 0.135]
+  [0.52  0.448 0.137]]]
+  spike_rate 0.0385 -> 0.0385
+
+live: league arrays 128, changed 6; params entries 3640, changed 1
+  ok  array clock.cum: shape (381087,) -> (380751,)
+  ok  array clock.hi: max |diff| 1341, 28 of 28 entries
+  ok  array clock.lo: max |diff| 1341, 27 of 28 entries
+  ok  array clock.n: max |diff| 655, 26 of 28 entries
+  ok  array clock.values: shape (381087,) -> (380751,)
+  ok  array timeout_rate: max |diff| 0.311075, 12 of 12 entries
+  params code_commit: '69f2d5a2be9d06109dc8f7224f6e4b5074e2371c+uncommitted' -> '9c7929ddaec95308f1b96944a13175ac6a3edeaf+uncommitted'
+  timeout_rate before
+ [[[0.092 0.15  0.12 ]
+  [0.092 0.095 0.073]]
+
+ [[0.059 0.124 0.032]
+  [0.272 0.205 0.041]]] 
+  after
+ [[[0.273 0.406 0.329]
+  [0.251 0.237 0.232]]
+
+ [[0.26  0.295 0.09 ]
+  [0.583 0.47  0.09 ]]]
+  spike_rate 0.0430 -> 0.0430
+
+RESULT: only allowed arrays changed

@@ -1,0 +1,62 @@
+﻿
+S2021: existing arrays 128, changed 0, removed 0; added ['timeout_clock.values', 'timeout_clock.cum', 'timeout_clock.lo', 'timeout_clock.hi', 'timeout_clock.source', 'timeout_clock.n', 'timeout_cells', 'timeouts_left']; params changed ['code_commit']
+  T3 mean timeouts left at 2:00 [Q2 off, Q2 def, Q4 off, Q4 def]: [2.464, 2.411, 1.927, 1.684]
+  T1 mean runoff with a timeout inside 2:00: {'run_inbounds': 11.2, 'complete_inbounds': 9.0, 'sack': 10.2, 'kneel': 15.9} sources [0, 1, 2, 7, 4, 5, 6, 7] n [2471, 975, 194, 0, 1760, 1839, 398, 85]
+  T2 Q2 offense [seconds bin x trailing/tied/leading]:
+ [[0.746 0.557 0.655]
+ [0.563 0.591 0.477]
+ [0.101 0.074 0.073]]
+  T2 Q4 offense:
+ [[0.447 0.825 0.604]
+ [0.445 0.539 0.112]
+ [0.114 0.183 0.1  ]]
+
+S2022: existing arrays 128, changed 0, removed 0; added ['timeout_clock.values', 'timeout_clock.cum', 'timeout_clock.lo', 'timeout_clock.hi', 'timeout_clock.source', 'timeout_clock.n', 'timeout_cells', 'timeouts_left']; params changed ['code_commit']
+  T3 mean timeouts left at 2:00 [Q2 off, Q2 def, Q4 off, Q4 def]: [2.481, 2.446, 1.886, 1.668]
+  T1 mean runoff with a timeout inside 2:00: {'run_inbounds': 10.9, 'complete_inbounds': 9.0, 'sack': 10.0, 'kneel': 12.2} sources [0, 1, 2, 7, 4, 5, 6, 7] n [3006, 1164, 238, 0, 2144, 2247, 486, 100]
+  T2 Q2 offense [seconds bin x trailing/tied/leading]:
+ [[0.719 0.658 0.64 ]
+ [0.534 0.578 0.515]
+ [0.053 0.113 0.098]]
+  T2 Q4 offense:
+ [[0.715 0.826 0.686]
+ [0.524 0.428 0.027]
+ [0.111 0.152 0.106]]
+
+S2023: existing arrays 128, changed 0, removed 0; added ['timeout_clock.values', 'timeout_clock.cum', 'timeout_clock.lo', 'timeout_clock.hi', 'timeout_clock.source', 'timeout_clock.n', 'timeout_cells', 'timeouts_left']; params changed ['code_commit']
+  T3 mean timeouts left at 2:00 [Q2 off, Q2 def, Q4 off, Q4 def]: [2.44, 2.419, 1.916, 1.688]
+  T1 mean runoff with a timeout inside 2:00: {'run_inbounds': 11.6, 'complete_inbounds': 9.4, 'sack': 9.4, 'kneel': 16.5} sources [0, 1, 2, 7, 4, 5, 6, 7] n [3511, 1319, 280, 0, 2620, 2674, 583, 122]
+  T2 Q2 offense [seconds bin x trailing/tied/leading]:
+ [[0.782 0.77  0.729]
+ [0.533 0.596 0.501]
+ [0.082 0.084 0.089]]
+  T2 Q4 offense:
+ [[0.704 0.834 0.678]
+ [0.452 0.448 0.083]
+ [0.113 0.146 0.117]]
+
+S2024: existing arrays 128, changed 0, removed 0; added ['timeout_clock.values', 'timeout_clock.cum', 'timeout_clock.lo', 'timeout_clock.hi', 'timeout_clock.source', 'timeout_clock.n', 'timeout_cells', 'timeouts_left']; params changed ['code_commit']
+  T3 mean timeouts left at 2:00 [Q2 off, Q2 def, Q4 off, Q4 def]: [2.503, 2.513, 1.966, 1.791]
+  T1 mean runoff with a timeout inside 2:00: {'run_inbounds': 11.7, 'complete_inbounds': 9.1, 'sack': 9.3, 'kneel': 15.6} sources [0, 1, 2, 7, 4, 5, 6, 7] n [3995, 1476, 326, 0, 3091, 3046, 696, 147]
+  T2 Q2 offense [seconds bin x trailing/tied/leading]:
+ [[0.843 0.764 0.814]
+ [0.514 0.658 0.554]
+ [0.058 0.062 0.081]]
+  T2 Q4 offense:
+ [[0.758 0.872 0.019]
+ [0.458 0.348 0.089]
+ [0.122 0.126 0.143]]
+
+live: existing arrays 128, changed 0, removed 0; added ['timeout_clock.values', 'timeout_clock.cum', 'timeout_clock.lo', 'timeout_clock.hi', 'timeout_clock.source', 'timeout_clock.n', 'timeout_cells', 'timeouts_left']; params changed ['code_commit']
+  T3 mean timeouts left at 2:00 [Q2 off, Q2 def, Q4 off, Q4 def]: [2.513, 2.528, 1.93, 1.834]
+  T1 mean runoff with a timeout inside 2:00: {'run_inbounds': 10.1, 'complete_inbounds': 9.2, 'sack': 9.8, 'kneel': 19.1} sources [0, 1, 2, 7, 4, 5, 6, 7] n [4501, 1634, 365, 0, 3535, 3468, 805, 166]
+  T2 Q2 offense [seconds bin x trailing/tied/leading]:
+ [[0.824 0.972 0.872]
+ [0.595 0.58  0.527]
+ [0.046 0.107 0.069]]
+  T2 Q4 offense:
+ [[8.825e-01 6.060e-01 1.287e-04]
+ [5.303e-01 5.758e-01 6.636e-02]
+ [1.292e-01 8.728e-02 9.511e-02]]
+
+RESULT: only the late-timeout arrays were added; every existing array and value identical

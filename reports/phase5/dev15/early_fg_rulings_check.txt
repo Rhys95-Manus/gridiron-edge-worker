@@ -1,0 +1,21 @@
+﻿2016-2023 early-down kicks 721; Q4 184; Q4 at -9..-11 42 (22.8% of Q4 early-down kicks); of those <= 30 s 26
+  Q4 by score state: [('-11..-9', 42), ('-3..0', 142)]
+beyond the 40: 48 of 721 (6.7%); by period [(2.0, 33), (4.0, 15)]; made 21; mean kick distance 61.6
+
+OT early-down kicks per season (known gap):
+  2016: 7 (0.0131/tg), made 4
+  2017: 3 (0.0056/tg), made 3
+  2018: 6 (0.0112/tg), made 4
+  2019: 2 (0.0037/tg), made 2
+  2020: 3 (0.0056/tg), made 2
+  2021: 9 (0.0158/tg), made 8
+  2022: 9 (0.0158/tg), made 8
+  2023: 4 (0.0070/tg), made 4
+  2024: 5 (0.0088/tg), made 4
+
+Final rule coverage (Q2 or Q4 sd -3..0; <= 30 s; inside the 40):
+  2016-2023: early-down kicks 721, eligible-path kicks 589 (81.7%), 0.1344/tg, made 447 (0.759), points 0.306/tg
+  2023: early-down kicks 70, eligible-path kicks 56 (80.0%), 0.0982/tg, made 43 (0.768), points 0.226/tg
+  2024: early-down kicks 103, eligible-path kicks 80 (77.7%), 0.1404/tg, made 69 (0.863), points 0.363/tg
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

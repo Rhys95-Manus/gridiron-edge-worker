@@ -1,0 +1,96 @@
+﻿seasons 2016-2023: 2191 games, 4382 team-games; early-down snaps 273500; early-down FG attempts 721 (0.1645/tg), made 538
+
+kicks by period
+  2: 494
+  4: 184
+  OT: 43
+
+kicks in period 2 by half_seconds_remaining
+  a 0-3: 223
+  b 4-6: 199
+  c 7-10: 64
+  d 11-20: 8
+
+kicks in period 4 by half_seconds_remaining
+  a 0-3: 72
+  b 4-6: 49
+  c 7-10: 22
+  d 11-20: 17
+  e 21-30: 8
+  f 31-60: 9
+  g 61-120: 6
+  h >120: 1
+
+kicks in period OT by half_seconds_remaining
+  a 0-3: 4
+  b 4-6: 7
+  c 7-10: 1
+  d 11-20: 3
+  f 31-60: 1
+  g 61-120: 6
+  h >120: 21
+
+kicks by yardline_100
+  a 1-10: 86
+  b 11-20: 174
+  c 21-30: 213
+  d 31-35: 100
+  e 36-40: 100
+  f 41+: 48
+
+kicks by offense timeouts left
+  0.0: 502
+  1.0: 163
+  2.0: 47
+  3.0: 9
+
+Q4/OT kicks by score differential (offense - defense, before the kick)
+  -11.0: 13
+  -10.0: 23
+  -9.0: 6
+  -3.0: 26
+  -2.0: 13
+  -1.0: 30
+  0.0: 116
+
+Q4 kicks with <= 30 s left, by score differential
+  -11.0: 8
+  -10.0: 15
+  -9.0: 3
+  -3.0: 26
+  -2.0: 13
+  -1.0: 30
+  0.0: 73
+
+Q4 kicks with > 30 s left: 16; wp mean 0.036; share with wp < 0.05 or > 0.95 (G7 garbage) 0.875
+
+kicks by down
+  1.0: 224
+  2.0: 259
+  3.0: 238
+
+Eligible-but-not-kicked vs kicked, early-down snaps, by candidate condition:
+  Q2, <= 3 s, yardline <= 40: snaps 249, kicks 207, not kicked 42, kick rate 0.831; kicks outside this condition 514
+  Q2, <= 6 s, yardline <= 40: snaps 504, kicks 390, not kicked 114, kick rate 0.774; kicks outside this condition 331
+  Q2, <= 10 s, yardline <= 40: snaps 827, kicks 453, not kicked 374, kick rate 0.548; kicks outside this condition 268
+  Q2, <= 20 s, yardline <= 40: snaps 1746, kicks 461, not kicked 1285, kick rate 0.264; kicks outside this condition 260
+  Q2, <= 30 s, yardline <= 40: snaps 2760, kicks 461, not kicked 2299, kick rate 0.167; kicks outside this condition 260
+  Q4, <= 3 s, yardline <= 40, sd in [-3, 0]: snaps 69, kicks 63, not kicked 6, kick rate 0.913; kicks outside this condition 658
+  Q4, <= 6 s, yardline <= 40, sd in [-3, 0]: snaps 141, kicks 107, not kicked 34, kick rate 0.759; kicks outside this condition 614
+  Q4, <= 10 s, yardline <= 40, sd in [-3, 0]: snaps 196, kicks 125, not kicked 71, kick rate 0.638; kicks outside this condition 596
+  Q4, <= 20 s, yardline <= 40, sd in [-3, 0]: snaps 305, kicks 128, not kicked 177, kick rate 0.420; kicks outside this condition 593
+  Q4, <= 30 s, yardline <= 40, sd in [-3, 0]: snaps 406, kicks 128, not kicked 278, kick rate 0.315; kicks outside this condition 593
+  Q4, <= 30 s, yardline <= 40, any score: snaps 1214, kicks 153, not kicked 1061, kick rate 0.126; kicks outside this condition 568
+  OT, any time, yardline <= 40, sd in [-3, 0]: snaps 597, kicks 43, not kicked 554, kick rate 0.072; kicks outside this condition 678
+
+Q2, yardline <= 40: kick rate by seconds bin and timeouts (snaps / kicks)
+  a 0-3 | TO 0.0: 187 / 150 (0.802)
+  a 0-3 | TO 1.0: 45 / 42 (0.933)
+  a 0-3 | TO 2.0: 15 / 13 (0.867)
+  a 0-3 | TO 3.0: 2 / 2 (1.000)
+  b 4-6 | TO 0.0: 176 / 116 (0.659)
+  b 4-6 | TO 1.0: 63 / 53 (0.841)
+  b 4-6 | TO 2.0: 13 / 11 (0.846)
+  b 4-6 | TO 3.0: 3 / 3 (1.000)
+  c 7-10 | TO 0.0: 189 / 57 (0.302)
+  c 7-10 | TO 1.0: 105 / 4 (0.038)

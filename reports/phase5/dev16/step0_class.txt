@@ -1,0 +1,26 @@
+﻿2021: clock_category of timeout rows: [(None, 2142), ('complete_inbounds', 22), ('run_inbounds', 21), ('incomplete', 15), ('out_of_bounds', 14)]
+   timeout rows: game_half values [('Half1', 1060), ('Half2', 1119), ('Overtime', 39)]
+   timeout rows with penalty == 1: 2
+   play-order 'no timeout' pairs with a desc-time timeout between: 33; timeout play_id before the snap: 0, after: 33
+   example 2021_01_DAL_TB snap 4560.0, timeout row 4607.0:
+      (4538.0, 'pass', 78.0, 78.0, 'Half2', 0.0, 6, 'incomplete', '(1:18) (No Huddle, Shotgun) 12-T.Brady pass i')
+      (4560.0, 'pass', 73.0, 73.0, 'Half2', 0.0, 6, 'complete_inbounds', '(1:13) (Shotgun) 12-T.Brady pass short left t')
+      (4584.0, 'no_play', 55.0, 55.0, 'Half2', 0.0, 6, 'penalty', '(:55) (No Huddle, Shotgun) PENALTY on TB-76-D')
+      (4607.0, 'no_play', 55.0, 55.0, 'Half2', 1.0, 7, None, 'Timeout #3 by TB at 00:55.')
+      (4624.0, 'pass', 55.0, 55.0, 'Half2', 0.0, 7, 'out_of_bounds', '(:55) (Shotgun) 12-T.Brady pass short right t')
+      (4653.0, 'pass', 49.0, 49.0, 'Half2', 0.0, 7, 'complete_inbounds', '(:49) (Shotgun) 12-T.Brady pass short middle ')
+2022: clock_category of timeout rows: [(None, 2134), ('complete_inbounds', 23), ('incomplete', 20), ('out_of_bounds', 15), ('run_inbounds', 12)]
+   timeout rows: game_half values [('Half1', 1061), ('Half2', 1112), ('Overtime', 38)]
+   timeout rows with penalty == 1: 6
+   play-order 'no timeout' pairs with a desc-time timeout between: 624; timeout play_id before the snap: 0, after: 624
+   example 2022_01_BAL_NYJ snap 1879.0, timeout row 1986.0:
+      (1862.0, 'no_play', 76.0, 1876.0, 'Half1', 1.0, 3, None, 'Timeout #3 by BAL at 01:16.')
+      (1879.0, 'pass', 76.0, 1876.0, 'Half1', 0.0, 3, 'complete_inbounds', '(1:16) (Shotgun) 19-J.Flacco pass short right')
+      (1919.0, 'field_goal', 28.0, 1828.0, 'Half1', 0.0, 3, 'field_goal', '(:28) 6-G.Zuerlein 45 yard field goal is GOOD')
+      (1971.0, 'kickoff', 24.0, 1824.0, 'Half1', 0.0, 3, 'kickoff', '6-G.Zuerlein kicks 65 yards from NYJ 35 to en')
+      (1986.0, 'no_play', 28.0, 1828.0, 'Half1', 1.0, 4, None, 'Timeout #1 by NYJ at 00:28.')
+      (1994.0, 'run', 24.0, 1824.0, 'Half1', 0.0, 4, 'run_inbounds', '(:24) (Shotgun) 43-J.Hill left guard to BAL 2')
+      (2015.0, None, 0.0, 1800.0, 'Half1', None, 4, None, 'END QUARTER 2')
+      (2034.0, 'kickoff', 900.0, 1800.0, 'Half2', 0.0, 4, 'kickoff', '6-G.Zuerlein kicks 65 yards from NYJ 35 to en')
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source

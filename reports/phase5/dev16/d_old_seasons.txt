@@ -1,0 +1,18 @@
+﻿season | pairs | disagree | order yes/drop no | order no/drop yes | remaining null on snaps
+2016 | 43797 | 0.0012 | 21 | 30 | 0.0000
+2017 | 43358 | 0.0020 | 31 | 56 | 0.0000
+2018 | 43103 | 0.0014 | 24 | 37 | 0.0000
+2019 | 43356 | 0.0016 | 28 | 43 | 0.0000
+  example 2019_01_BAL_MIA from play 3860.0:
+     (3843.0, 'no_play', 1.0, 'MIA', 2.0, 2.0, 'Timeout #1 by MIA at 01:55.')
+     (3860.0, 'run', 0.0, None, 2.0, 2.0, '(1:55) (Shotgun) 3-R.Griffin right end to MIA 19 f')
+     (3881.0, 'run', 0.0, None, 1.0, 2.0, '(1:50) (Shotgun) 43-J.Hill left end to MIA 9 for 1')
+     (3902.0, 'run', 0.0, None, 1.0, 2.0, '(1:05) (Shotgun) 3-R.Griffin up the middle to MIA ')
+     (3923.0, 'qb_kneel', 0.0, None, 1.0, 2.0, '(:20) 3-R.Griffin kneels to MIA 6 for -1 yards.')
+2020 | 43768 | 0.0019 | 34 | 51 | 0.0000
+2021 | 45685 | 0.0015 | 23 | 45 | 0.0000
+2022 | 45219 | 0.0596 | 1288 | 1409 | 0.0000
+2023 | 45539 | 0.0618 | 1358 | 1455 | 0.0000
+2024 | 45266 | 0.0659 | 1433 | 1551 | 0.0000
+
+Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via nflverse; data license not stated by the source
