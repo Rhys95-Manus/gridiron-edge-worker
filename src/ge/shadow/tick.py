@@ -374,27 +374,38 @@ def run_tick(deps: TickDeps, only_games: set[str] | None = None) -> TickReport:
         if str(w.snapshot_type) in _PRICED_TYPES:
             captured.extend((p, verdict) for p in snap_parts)
     if deps.pricer_factory is not None:
+        to_price, unreadable = _to_price(captured, deps.store.version_dir)
         report.pricing = run_live_pricing(
             store=deps.store,
             clock=deps.clock,
             season=deps.season,
             tick_start=now,
-            captured=_to_price(captured),
+            captured=to_price,
             factory=deps.pricer_factory,
             code_commit=deps.code_commit,
+            unreadable=unreadable,
         )
     return report
 
 
-def _to_price(captured: list[tuple[Path, str]]) -> list[SnapshotToPrice]:
-    """SHD-23: this tick's captured snapshots, read back as stored (never raises)."""
-    out = []
+def _to_price(
+    captured: list[tuple[Path, str]], vdir: Path
+) -> tuple[list[SnapshotToPrice], list[dict[str, Any]]]:
+    """SHD-23: this tick's captured snapshots, read back as stored, and the parts that could not
+    be read back (sync 14: counted in price_runs). Never raises."""
+    out: list[SnapshotToPrice] = []
+    bad: list[dict[str, Any]] = []
     for part, status in captured:
         try:
             out.append(snapshot_from_part(part, pl.read_parquet(part), status))
-        except Exception:
+        except Exception as exc:
             log.exception("could not read back %s for pricing", part)
-    return out
+            try:
+                rel = part.relative_to(vdir).as_posix()
+            except ValueError:
+                rel = part.as_posix()
+            bad.append({"part": rel, "detail": f"{type(exc).__name__}: {exc}"[:500]})
+    return out, bad
 
 
 def run_close(deps: TickDeps) -> int:

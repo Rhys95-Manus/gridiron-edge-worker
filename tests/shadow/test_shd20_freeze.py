@@ -64,7 +64,7 @@ def test_frozen_files_are_the_spec_list() -> None:
         "config/fees.yaml",
         "config/kalshi_team_codes.yaml",
         "uv.lock",
-        "config/params_fitted/pv0/selection.yaml",
+        "config/pricer_v0/selection.yaml",
     )
     assert fz.FREEZE_REL == "config/shadow_freeze/v0.yaml"
     assert fz.YARD_POOLS_REL == "config/params_fitted/pv0/live_yard_pools.parquet"
@@ -302,9 +302,6 @@ def _freeze_root(tmp_path: Path) -> Path:
     one synthetic module."""
     for rel in fz.FROZEN_FILES:
         if rel == fz.YARD_POOLS_REL:
-            continue
-        if rel == sel.SELECTION_REL:  # not committed yet (session 8C report): synthetic
-            _write_selection(tmp_path)
             continue
         dst = tmp_path / rel
         dst.parent.mkdir(parents=True, exist_ok=True)

@@ -1,7 +1,7 @@
 """PRV-10 / PRV-11 / SHD-20: the committed selection record and load_selected_families().
 
-SHD-20 (sync 13): "The selected family per stat is recorded in the freeze manifest, taken from
-config/params_fitted/pv0/selection.yaml, a committed record of the PRV-10 selection and the
+SHD-20 (sync 14): "The selected family per stat is recorded in the freeze manifest, taken from
+config/pricer_v0/selection.yaml, a committed record of the PRV-10 selection and the
 PRV-11 results (receptions negative binomial, receiving yards compound, rushing yards empirical
 ratio, as selected on 2026-11-28); that file's sha256 is hashed."
 PRV-10: "For each stat, the selected family is the candidate with the lowest log loss summed
@@ -75,7 +75,7 @@ def _record(**kw: Any) -> dict[str, Any]:
 
 
 def test_the_spec_path() -> None:
-    assert sel.SELECTION_REL == "config/params_fitted/pv0/selection.yaml"
+    assert sel.SELECTION_REL == "config/pricer_v0/selection.yaml"
 
 
 def test_scored_fit_files_are_the_walk_forward_windows_and_sidecars() -> None:

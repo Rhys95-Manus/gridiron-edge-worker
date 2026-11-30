@@ -20,6 +20,12 @@ Readings (session 8C report):
 - deferred snapshots are carried in price_runs.deferred_json and picked up by the next tick
   until they have prices rows; nothing else from earlier ticks is priced live.
 
+SHD-23 (sync 14): "The freeze check runs once per tick's pricing call. A deferred snapshot first
+reached at or after kickoff gets no prices rows and is counted in price_runs; so is a snapshot
+whose captured rows cannot be read back." Each is counted once: price_runs.n_past_kickoff /
+past_kickoff_json and n_unreadable / unreadable_json, and a snapshot listed there is not picked
+up again by later ticks (it never gets a prices row, so it would otherwise stay pending).
+
 Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via
 nflverse; data license not stated by the source.
 """
@@ -97,13 +103,16 @@ class PricingReport:
     n_pricing_error: int = 0
     n_deferred: int = 0
     n_pricing_deferred: int = 0
+    n_past_kickoff: int = 0
+    n_unreadable: int = 0
     outcome: str = "ok"
 
     def summary(self) -> str:
         return (
             f"pricing {self.outcome}: {self.n_snapshots} snapshots, priced {self.n_priced}, "
             f"pricing_error {self.n_pricing_error}, deferred {self.n_deferred}, "
-            f"pricing_deferred {self.n_pricing_deferred}"
+            f"pricing_deferred {self.n_pricing_deferred}, past_kickoff {self.n_past_kickoff}, "
+            f"unreadable {self.n_unreadable}"
         )
 
 
@@ -127,20 +136,36 @@ def _priced_keys(vdir: Path) -> set[tuple[str, str, dt.datetime]]:
     return {(str(g), str(t), ts) for g, t, ts in live.iter_rows()}
 
 
-def _pending_deferred(vdir: Path) -> list[dict[str, Any]]:
-    """Snapshots an earlier tick deferred that still have no live prices rows."""
-    runs = read_table(vdir, "price_runs")
-    if runs.is_empty() or "deferred_json" not in runs.columns:
+def _listed(runs: pl.DataFrame, column: str) -> list[dict[str, Any]]:
+    """Every entry of a price_runs JSON-list column, in run order."""
+    if runs.is_empty() or column not in runs.columns:
         return []
-    done = _priced_keys(vdir)
+    return [d for raw in runs.sort("run_ts")[column].to_list() for d in json.loads(raw or "[]")]
+
+
+def _pending_deferred(vdir: Path) -> list[dict[str, Any]]:
+    """Snapshots an earlier tick deferred that still have no live prices rows and were not
+    already counted as past kickoff or unreadable (sync 14: counted once)."""
+    runs = read_table(vdir, "price_runs")
+    done = {(d["game_id"], d["snapshot_type"], d["taken_ts"]) for d in _done_listed(runs)}
+    priced = _priced_keys(vdir)
     out: dict[tuple[str, str, str], dict[str, Any]] = {}
-    for raw in runs.sort("run_ts")["deferred_json"].to_list():
-        for d in json.loads(raw or "[]"):
-            k = (d["game_id"], d["snapshot_type"], d["taken_ts"])
-            ts = dt.datetime.fromisoformat(d["taken_ts"])
-            if (d["game_id"], d["snapshot_type"], ts) not in done:
-                out[k] = d
+    for d in _listed(runs, "deferred_json"):
+        k = (d["game_id"], d["snapshot_type"], d["taken_ts"])
+        ts = dt.datetime.fromisoformat(d["taken_ts"])
+        if k not in done and (d["game_id"], d["snapshot_type"], ts) not in priced:
+            out[k] = d
     return [out[k] for k in sorted(out)]
+
+
+def _done_listed(runs: pl.DataFrame) -> list[dict[str, Any]]:
+    """Snapshots an earlier run already counted as past kickoff or unreadable."""
+    return [
+        d
+        for col in ("past_kickoff_json", "unreadable_json")
+        for d in _listed(runs, col)
+        if "game_id" in d
+    ]
 
 
 def _load_deferred(vdir: Path, d: dict[str, Any]) -> SnapshotToPrice | None:
@@ -226,12 +251,14 @@ def run_live_pricing(
     captured: Sequence[SnapshotToPrice],
     factory: PricerFactory,
     code_commit: str | None,
+    unreadable: Sequence[dict[str, Any]] = (),
 ) -> PricingReport:
     """SHD-23: price this tick's captured snapshots and any still-deferred ones, one pricing
-    call (one price_runs row). Never raises."""
+    call (one price_runs row). `unreadable` lists this tick's captured parts that could not be
+    read back ({"part", "detail"}); they are counted in price_runs. Never raises."""
     rep = PricingReport()
     try:
-        _run(rep, store, clock, season, tick_start, captured, factory, code_commit)
+        _run(rep, store, clock, season, tick_start, captured, factory, code_commit, unreadable)
     except Exception:  # SHD-23: pricing never affects capture or the tick's outcome
         log.exception("live pricing failed")
         rep.outcome = "error"
@@ -247,6 +274,7 @@ def _run(
     captured: Sequence[SnapshotToPrice],
     factory: PricerFactory,
     code_commit: str | None,
+    unreadable_captured: Sequence[dict[str, Any]],
 ) -> None:
     vdir = store.version_dir
     sh = load_params().shadow
@@ -255,27 +283,37 @@ def _run(
     half = interval / 2
     deadline = dt.timedelta(minutes=float(sh.shd_23_live_deadline_minutes_before_kickoff.value))
 
+    unreadable: list[dict[str, Any]] = [dict(u) for u in unreadable_captured]
     todo: list[SnapshotToPrice] = []
     for d in _pending_deferred(vdir):
-        s = _load_deferred(vdir, d)
-        if s is not None:
-            todo.append(s)
+        try:
+            s = _load_deferred(vdir, d)
+        except Exception as exc:  # sync 14: counted in price_runs
+            log.exception("could not read back deferred %s %s", d["game_id"], d["snapshot_type"])
+            unreadable.append({**d, "detail": _detail(exc)})
+            continue
+        if s is None:
+            unreadable.append({**d, "detail": "no stored rows"})
+            continue
+        todo.append(s)
     seen = {(s.game_id, s.snapshot_type, s.taken_ts) for s in todo}
     todo += [s for s in captured if (s.game_id, s.snapshot_type, s.taken_ts) not in seen]
-    if not todo:
+    if not todo and not unreadable:
         return
     todo.sort(key=lambda s: (s.kickoff_utc, s.taken_ts, s.game_id, s.snapshot_type))
     rep.n_snapshots = len(todo)
+    rep.n_unreadable = len(unreadable)
 
     started = clock()
     pricer: SnapshotPricer | None = None
     factory_error: str | None = None
-    try:
-        pricer = factory()
-    except Exception as exc:
-        log.exception("pricer setup failed")
-        factory_error = _detail(exc)
-        rep.outcome = "error"
+    if todo:  # one freeze check per tick's pricing call, only when there is something to price
+        try:
+            pricer = factory()
+        except Exception as exc:
+            log.exception("pricer setup failed")
+            factory_error = _detail(exc)
+            rep.outcome = "error"
     freeze = None if pricer is None else pricer.freeze
 
     deferred: list[dict[str, Any]] = []
@@ -288,6 +326,7 @@ def _run(
             if now >= kick - deadline:
                 if now >= kick:
                     past_kickoff.append(snap.key())
+                    rep.n_past_kickoff += 1
                     continue
                 df = _unpriced(
                     snap,
@@ -361,8 +400,11 @@ def _run(
             "n_pricing_error": rep.n_pricing_error,
             "n_deferred": rep.n_deferred,
             "n_pricing_deferred": rep.n_pricing_deferred,
+            "n_past_kickoff": rep.n_past_kickoff,
+            "n_unreadable": rep.n_unreadable,
             "deferred_json": json.dumps(deferred),
             "past_kickoff_json": json.dumps(past_kickoff),
+            "unreadable_json": json.dumps(unreadable),
             "errors_json": json.dumps(errors),
             "outcome": rep.outcome,
             "detail": (factory_error or "")[:_DETAIL_MAX],

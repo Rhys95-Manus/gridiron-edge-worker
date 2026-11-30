@@ -23,6 +23,7 @@ import pytest
 from ge.config import load_params
 from ge.shadow import live_pricing as lp
 from ge.shadow import pricing as pr
+from ge.shadow import tick as tick_mod
 from ge.shadow.freeze import FreezeCheck
 from ge.shadow.reader import read_table
 from ge.shadow.store import ShadowStore, verify_store
@@ -355,3 +356,96 @@ def test_a_price_runs_write_failure_never_fails_the_tick(
     rep = run_scheduled(_deps(tmp_path, TwoGameKalshi(), T24, lambda c: FakePricer(c)))
     assert rep.tick.snapshots_ok == 2
     assert _t(tmp_path, "snapshots").height == 2 * len(FIX["markets"])
+
+
+# ---- sync 14: "A deferred snapshot first reached at or after kickoff gets no prices rows and
+# is counted in price_runs; so is a snapshot whose captured rows cannot be read back." ----
+
+
+def test_deferred_found_after_kickoff_is_counted_once(tmp_path: Path) -> None:
+    run_tick(_deps(tmp_path, TwoGameKalshi(), T24, _jump_factory(TICK)))
+    run_tick(_deps(tmp_path, TwoGameKalshi(), KICK + M, _jump_factory(dt.timedelta(0))))
+    r = _t(tmp_path, "price_runs").sort("run_ts").row(-1, named=True)
+    assert r["n_past_kickoff"] == 2 and r["n_unreadable"] == 0
+    # a later tick finds nothing left: the snapshot is not listed (or counted) again
+    run_tick(_deps(tmp_path, TwoGameKalshi(), KICK + M + TICK, _jump_factory(dt.timedelta(0))))
+    runs = _t(tmp_path, "price_runs").sort("run_ts")
+    assert runs["n_past_kickoff"].to_list() == [0, 2]
+    assert _t(tmp_path, "prices").is_empty()
+
+
+def test_a_captured_snapshot_that_cannot_be_read_back_is_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = tick_mod.snapshot_from_part
+
+    def flaky(part: Path, rows: pl.DataFrame, status: str) -> lp.SnapshotToPrice:
+        if SECOND in set(rows["game_id"]):
+            raise OSError("unreadable part")
+        return real(part, rows, status)
+
+    monkeypatch.setattr(tick_mod, "snapshot_from_part", flaky)
+    rep = run_scheduled(_deps(tmp_path, TwoGameKalshi(), T24, lambda c: FakePricer(c)))
+    assert rep.tick.snapshots_ok == 2 and rep.tick.errors == []
+    assert _t(tmp_path, "snapshots").height == 2 * len(FIX["markets"])  # capture untouched
+    prices = _t(tmp_path, "prices")
+    assert set(prices["game_id"]) == {GAME_ID} and prices["priced"].all()
+    r = _t(tmp_path, "price_runs").row(0, named=True)
+    assert r["n_snapshots"] == 1 and r["n_priced"] == 1 and r["n_unreadable"] == 1
+    (u,) = json.loads(r["unreadable_json"])
+    assert u["part"].startswith("snapshots/season=2026/") and u["part"].endswith("part.parquet")
+    assert u["detail"] == "OSError: unreadable part"
+
+
+def test_a_tick_whose_only_snapshots_cannot_be_read_back_still_writes_price_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(part: Path, rows: pl.DataFrame, status: str) -> lp.SnapshotToPrice:
+        raise OSError("unreadable part")
+
+    monkeypatch.setattr(tick_mod, "snapshot_from_part", broken)
+    run_scheduled(_deps(tmp_path, TwoGameKalshi(), T24, lambda c: FakePricer(c)))
+    assert _t(tmp_path, "prices").is_empty()
+    runs = _t(tmp_path, "price_runs")
+    assert runs.height == 1
+    r = runs.row(0, named=True)
+    assert r["n_snapshots"] == 0 and r["n_unreadable"] == 2
+
+
+def test_a_deferred_snapshot_that_cannot_be_read_back_is_counted_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_tick(_deps(tmp_path, TwoGameKalshi(), T24, _jump_factory(TICK)))  # both deferred
+    real = lp._load_deferred
+
+    def flaky(vdir: Path, d: dict[str, Any]) -> lp.SnapshotToPrice | None:
+        if d["game_id"] == SECOND:
+            raise OSError("gone")
+        return real(vdir, d)
+
+    monkeypatch.setattr(lp, "_load_deferred", flaky)
+    run_tick(_deps(tmp_path, TwoGameKalshi(), T24 + TICK, lambda c: FakePricer(c)))
+    prices = _t(tmp_path, "prices")
+    assert set(prices["game_id"]) == {GAME_ID}
+    r = _t(tmp_path, "price_runs").sort("run_ts").row(-1, named=True)
+    assert r["n_priced"] == 1 and r["n_unreadable"] == 1
+    (u,) = json.loads(r["unreadable_json"])
+    assert u["game_id"] == SECOND and u["snapshot_type"] == "T-24h"
+    assert u["detail"] == "OSError: gone"
+    run_tick(_deps(tmp_path, TwoGameKalshi(), T24 + 2 * TICK, lambda c: FakePricer(c)))
+    assert _t(tmp_path, "price_runs").height == 2  # not re-read, not counted again
+
+
+def test_a_deferred_snapshot_whose_rows_are_missing_is_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_tick(_deps(tmp_path, TwoGameKalshi(), T24, _jump_factory(TICK)))
+    real = lp._load_deferred
+    monkeypatch.setattr(
+        lp, "_load_deferred", lambda v, d: None if d["game_id"] == SECOND else real(v, d)
+    )
+    run_tick(_deps(tmp_path, TwoGameKalshi(), T24 + TICK, lambda c: FakePricer(c)))
+    r = _t(tmp_path, "price_runs").sort("run_ts").row(-1, named=True)
+    assert r["n_unreadable"] == 1
+    (u,) = json.loads(r["unreadable_json"])
+    assert u["game_id"] == SECOND and u["detail"] == "no stored rows"

@@ -1,7 +1,7 @@
 """PRV-10 / PRV-11 selection record for pricer v0, read by the frozen pricer (SHD-20).
 
-SHD-20 (sync 13): "The selected family per stat is recorded in the freeze manifest, taken from
-config/params_fitted/pv0/selection.yaml, a committed record of the PRV-10 selection and the
+SHD-20 (sync 14): "The selected family per stat is recorded in the freeze manifest, taken from
+config/pricer_v0/selection.yaml, a committed record of the PRV-10 selection and the
 PRV-11 results (receptions negative binomial, receiving yards compound, rushing yards empirical
 ratio, as selected on 2026-11-28); that file's sha256 is hashed."
 PRV-10: "For each stat, the selected family is the candidate with the lowest log loss summed
@@ -28,7 +28,7 @@ from ge.pricer_v0.fitting import FAMILIES
 from ge.pricer_v0.projection import PRV_STATS
 
 SPEC_ID = "PRV-10"
-SELECTION_REL = "config/params_fitted/pv0/selection.yaml"
+SELECTION_REL = "config/pricer_v0/selection.yaml"
 _PV = load_params().pricer_v0
 _SCORED = tuple(
     range(int(_PV.prv_10_first_scored_season.value), int(_PV.prv_10_last_scored_season.value) + 1)

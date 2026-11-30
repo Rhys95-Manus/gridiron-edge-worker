@@ -10,9 +10,10 @@ equal its fitted mean or the freeze stops. Every pricing call first recomputes e
 mismatch or missing file leaves every market of the snapshot unpriced as freeze_mismatch. The
 frozen pricer is shadow_version 0 and model_version 0; any change to a hashed item starts a new
 shadow version. The selected family per stat is recorded in the freeze manifest, taken from
-config/params_fitted/pv0/selection.yaml, a committed record of the PRV-10 selection and the
+config/pricer_v0/selection.yaml, a committed record of the PRV-10 selection and the
 PRV-11 results (receptions negative binomial, receiving yards compound, rushing yards empirical
-ratio, as selected on 2026-11-28); that file's sha256 is hashed." (sync 13)
+ratio, as selected on 2026-11-28); that file's sha256 is hashed. Until the first prices row is
+written, a re-freeze keeps shadow_version 0." (sync 14)
 
 Files are hashed as bytes, from disk (the git HEAD is not trusted: the live folder is a worktree
 that could be dirty). Params groups are hashed as canonical JSON of the effective entries the
