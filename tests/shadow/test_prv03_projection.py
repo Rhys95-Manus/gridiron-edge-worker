@@ -18,6 +18,7 @@ from ge.pricer_v0.projection import (
     PricerStop,
     Prv03Fit,
     centring,
+    centring_weeks,
     k_key,
     load_prv03_fit,
     project,
@@ -383,6 +384,17 @@ def test_centring_falls_back_to_previous_season_before_three_weeks() -> None:
     c = centring(ff(rows), games(weeks=(1, 2)), SEASON)
     assert c.means[("WR", "receptions")] == pytest.approx(5.0, abs=1e-12)
     assert str(SEASON - 1) in c.label
+
+
+@pytest.mark.parametrize("weeks", [(1,), (1, 2), (1, 2, 3), (1, 2, 3, 4)])
+def test_centring_weeks_decides_the_previous_season_fallback(weeks: tuple[int, ...]) -> None:
+    """SHD-22's prior_season_needed uses the same count centring() switches on."""
+    rows = [ffrow(gid(w), player="A") for w in weeks]
+    rows.append(ffrow(gid(17, SEASON - 1), player="A"))
+    n = centring_weeks(ff(rows), games(weeks=weeks), SEASON)
+    assert n == len(weeks)
+    label = centring(ff(rows), games(weeks=weeks), SEASON).label
+    assert (f"season {SEASON - 1} full-season mean" in label) == (n < 3)
 
 
 # ---- fitted inputs ----

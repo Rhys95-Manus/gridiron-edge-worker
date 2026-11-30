@@ -581,6 +581,27 @@ def shadow_verify_cmd(shadow_version: ShadowVersion = DEFAULT_SHADOW_VERSION) ->
     raise typer.Exit(1 if problems else 0)
 
 
+@shadow.command("freeze")
+def shadow_freeze_cmd(
+    check: Annotated[
+        bool, typer.Option("--check", help="Only verify the committed freeze (SHD-20).")
+    ] = False,
+) -> None:
+    """SHD-20: write the pricer v0 freeze once (yard pools, then the manifest), or --check it."""
+    from ge.shadow import freeze as fz
+
+    root = fz.freeze_root()
+    if check:
+        res = fz.verify_freeze(root)
+        for m in res.mismatches:
+            print(f"MISMATCH {m}")
+        verdict = "OK" if res.ok else f"{fz.SPEC_ID} freeze_mismatch ({len(res.mismatches)})"
+        print(f"freeze_id {res.freeze_id}: {verdict}")
+        raise typer.Exit(0 if res.ok else 1)
+    manifest = fz.freeze_pricer(root)
+    print(f"frozen: freeze_id {manifest['freeze_id']} ({len(manifest['modules'])} modules)")
+
+
 if __name__ == "__main__":
     app()
 

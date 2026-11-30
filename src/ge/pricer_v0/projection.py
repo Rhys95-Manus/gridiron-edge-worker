@@ -142,9 +142,7 @@ def centring(ff: pl.DataFrame, games: pl.DataFrame, season: int) -> Centring:
     weeks, the previous season's full-season mean, labelled. Same rule and helpers as
     ge.metrics.expected.ply_35."""
     cur = _season_rows(ff, season)
-    weeks = games.filter(pl.col("game_id").is_in(cur["game_id"].unique().to_list()))[
-        "week"
-    ].n_unique()
+    weeks = centring_weeks(ff, games, season)
     min_weeks = load_params().player.ply_35_centring_min_weeks.value
     if weeks < min_weeks:
         prev, _ = qualifying(_season_rows(ff, season - 1))
@@ -163,6 +161,16 @@ def centring(ff: pl.DataFrame, games: pl.DataFrame, season: int) -> Centring:
         means = centring_means(gaps)
         label = f"centring: season {season} games visible at as_of"
     return Centring(means={k: m for k, (m, _) in means.items()}, label=label)
+
+
+def centring_weeks(ff: pl.DataFrame, games: pl.DataFrame, season: int) -> int:
+    """PLY-35 rules: the number of distinct weeks with target-season games visible at as_of (in
+    `games` and with ff_opportunity rows); centring falls back to the previous season below
+    player.ply_35_centring_min_weeks. SHD-22's prior_season_needed reads the same count."""
+    cur = _season_rows(ff, season)
+    return int(
+        games.filter(pl.col("game_id").is_in(cur["game_id"].unique().to_list()))["week"].n_unique()
+    )
 
 
 def _season_rows(ff: pl.DataFrame, season: int) -> pl.DataFrame:

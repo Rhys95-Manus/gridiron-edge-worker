@@ -201,13 +201,23 @@ def snapshot(
     closing_line_backtest: bool = False,
     root: Path = DATA_ROOT,
     bt: Backtest | None = None,
+    target_season_only: bool = False,
 ) -> Snapshot:
-    """BT-01: the inputs for `game_id` as they stood at `as_of` (default: from `pass_`)."""
+    """BT-01: the inputs for `game_id` as they stood at `as_of` (default: from `pass_`).
+
+    target_season_only (SHD-22, the pricer v0 read path): "read from the target season only";
+    no partition of another season is listed or opened (prior-season-only tables come back
+    empty, combine is not read), and the first schedules look uses the pull chosen at as_of."""
     bt = bt or load_params().backtest
     season = int(game_id.split("_", 1)[0])
-    seasons = (season - 1, season)
+    seasons = (season,) if target_season_only else (season - 1, season)
 
-    latest = choose_version(root, "schedules", season, dt.datetime.max.replace(tzinfo=dt.UTC))
+    look_at = (
+        as_of
+        if target_season_only and as_of is not None
+        else dt.datetime.max.replace(tzinfo=dt.UTC)
+    )
+    latest = choose_version(root, "schedules", season, look_at)
     if latest is None:
         raise FileNotFoundError(f"no {season} schedules under {root}")
     first_look = ka.with_kickoff(pl.read_parquet(latest.path)).filter(pl.col("game_id") == game_id)
@@ -326,6 +336,8 @@ def snapshot(
 
     def prior_only(ds: str) -> Loader:
         # Only the prior season's partition is read (participation has no season column).
+        if target_season_only:
+            return lambda: pl.DataFrame()
         return lambda: _concat([_read(versions[(ds, season - 1)])])
 
     for ds in PRIOR_SEASON_ONLY:
@@ -333,6 +345,11 @@ def snapshot(
     labels.append(
         "participation (published after the season) and seasonal rosters: prior seasons only"
     )
+    if target_season_only:
+        labels.append(
+            f"target season only (SHD-22 pricing read path): no season other than {season} is "
+            "read; participation, seasonal rosters and combine are empty"
+        )
 
     assumed = (
         f"assumed known at {int(bt.bt_01_assumed_report_hour_et.value)}:00 ET, "
@@ -388,11 +405,15 @@ def snapshot(
         "teams: franchise IDs only (team_abbr, team_id); IDs carry no game information",
     )
 
-    combine_versions = [
-        versions.setdefault(("combine", s), choose_version(root, "combine", s, as_of))
-        for s in seasons_stored(root, "combine")
-        if s <= season
-    ]
+    combine_versions = (
+        []
+        if target_season_only
+        else [
+            versions.setdefault(("combine", s), choose_version(root, "combine", s, as_of))
+            for s in seasons_stored(root, "combine")
+            if s <= season
+        ]
+    )
 
     def combine() -> pl.DataFrame:
         frames = [_read(v, list(COMBINE_COLUMNS)) for v in combine_versions]

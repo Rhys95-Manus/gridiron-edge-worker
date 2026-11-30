@@ -487,7 +487,7 @@ class PricerV0(_Group):
 
 
 class Shadow(_Group):
-    """Spec section 9b, shadow log (SHD-01 to SHD-18), synced 2026-11-19."""
+    """Spec section 9b, shadow log (SHD-01 to SHD-23), synced 2026-11-19 and 2026-11-30."""
 
     shd_02_t24h_early_minutes: Param
     shd_02_t24h_late_minutes: Param
@@ -514,6 +514,7 @@ class Shadow(_Group):
     shd_17_min_distinct_games: Param
     shd_17_lower_bound_percentile: Param
     shd_17_min_lower_bound_clv_cc: CenticentParam
+    shd_23_live_deadline_minutes_before_kickoff: Param
 
 
 class Params(_Strict):

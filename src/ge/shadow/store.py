@@ -52,8 +52,17 @@ TABLES = frozenset(
         "results",
         "schedules",
         "job_runs",
+        "prices",
+        "price_runs",
+        "price_inputs",
     }
 )
+# SHD-21: "Prices are written to three append-only store tables: prices (one row per market row
+# of a priced snapshot, priced or not), price_runs (one row per pricing call) and price_inputs
+# (one row per priced snapshot and dataset, recording the pull used)."
+PRICE_TABLES = frozenset({"prices", "price_runs", "price_inputs"})
+# SHD-21: a prices row matches a snapshots row on these columns.
+PRICE_KEY = ("game_id", "snapshot_type", "taken_ts", "ticker")
 # SHD-14: "No snapshot row for a game can be written after its kickoff."
 KICKOFF_TABLES = frozenset({"snapshots", "book_levels"})
 
@@ -147,8 +156,23 @@ def _as_frame(rows: pl.DataFrame | Sequence[Mapping[str, Any]]) -> pl.DataFrame:
 
 def _utc(value: Any) -> dt.datetime:
     if not isinstance(value, dt.datetime) or value.tzinfo is None:
-        raise StoreError(f"kickoff_utc must be a timezone-aware datetime, got {value!r}")
+        raise StoreError(f"a store timestamp must be a timezone-aware datetime, got {value!r}")
     return value.astimezone(dt.UTC)
+
+
+def _check_price_inputs(df: pl.DataFrame) -> None:
+    """SHD-22: "Every pricing input is a pull with pulled_at strictly before the snapshot's
+    taken_ts". A null pulled_at records a dataset with no pull before taken_ts."""
+    if "taken_ts" not in df.columns or "pulled_at" not in df.columns:
+        raise StoreError("SHD-22: price_inputs rows need taken_ts and pulled_at")
+    if df["taken_ts"].null_count():
+        raise StoreError("SHD-22: every price_inputs row needs taken_ts")
+    for taken, pulled in df.select("taken_ts", "pulled_at").iter_rows():
+        if pulled is not None and _utc(pulled) >= _utc(taken):
+            raise StoreError(
+                f"SHD-22: an input pulled at {pulled.isoformat()} is not strictly before "
+                f"taken_ts {taken.isoformat()}"
+            )
 
 
 class ShadowStore:
@@ -171,7 +195,9 @@ class ShadowStore:
         self._base = base
         self._clock = clock
 
-    def _check(self, table: str, df: pl.DataFrame, written_at: dt.datetime) -> None:
+    def _check(
+        self, table: str, df: pl.DataFrame, written_at: dt.datetime, season: int, week: int
+    ) -> None:
         if table not in TABLES:
             raise StoreError(f"SHD-14: unknown table {table!r}; tables are {sorted(TABLES)}")
         if df.is_empty():
@@ -192,6 +218,53 @@ class ShadowStore:
                     f"SHD-14: {table} row written at {written_at.isoformat()} is at or after "
                     f"kickoff {first.isoformat()}"
                 )
+        if table == "prices":
+            self._check_prices(df, written_at, season, week)
+        if table == "price_inputs":
+            _check_price_inputs(df)
+
+    def _stored(self, table: str, season: int, week: int) -> list[pl.DataFrame]:
+        d = self.version_dir / table / f"season={season}" / f"week={week:02d}"
+        return [pl.read_parquet(p) for p in sorted(d.glob(f"written_at=*/{_PART}"))]
+
+    def _check_prices(
+        self, df: pl.DataFrame, written_at: dt.datetime, season: int, week: int
+    ) -> None:
+        """SHD-21: "A prices row must match an existing snapshots row; a second prices row for
+        the same snapshot row and pricing_mode is refused; live prices rows are written before
+        kickoff." Snapshots are matched in the same season and week partition."""
+        need = (*PRICE_KEY, "kickoff_utc")
+        missing = [c for c in need if c not in df.columns]
+        if missing or df.select(need).null_count().sum_horizontal().item():
+            raise StoreError(f"SHD-21: every prices row needs {list(need)}")
+        live = df.filter(pl.col("pricing_mode") == "live")
+        if live.height:
+            first = min(_utc(k) for k in live["kickoff_utc"].to_list())
+            if written_at >= first:
+                raise KickoffPassed(
+                    f"SHD-21: live prices row written at {written_at.isoformat()} is at or "
+                    f"after kickoff {first.isoformat()}"
+                )
+        key = [*PRICE_KEY]
+        snaps = [s.select(key) for s in self._stored("snapshots", season, week)]
+        known = pl.concat(snaps).unique() if snaps else None
+        rows = df.select(key)
+        unmatched = rows if known is None else rows.join(known, on=key, how="anti")
+        if unmatched.height:
+            raise StoreError(
+                f"SHD-21: {unmatched.height} prices row(s) match no snapshots row in season "
+                f"{season} week {week}: {unmatched.head(3).to_dicts()}"
+            )
+        mode_key = [*key, "pricing_mode"]
+        new = df.select(mode_key)
+        prior = [p.select(mode_key) for p in self._stored("prices", season, week)]
+        both = pl.concat([new, *prior], how="vertical_relaxed") if prior else new
+        dup = both.group_by(mode_key).len().filter(pl.col("len") > 1)
+        if dup.height:
+            raise StoreError(
+                f"SHD-21: a second prices row for the same snapshot row and pricing_mode: "
+                f"{dup.head(3).drop('len').to_dicts()}"
+            )
 
     def append(
         self,
@@ -207,7 +280,7 @@ class ShadowStore:
         self.version_dir.mkdir(parents=True, exist_ok=True)
         with _locked(self.version_dir / _LOCK):
             written_at = self._clock().astimezone(dt.UTC)
-            self._check(table, df, written_at)
+            self._check(table, df, written_at, season, week)
             out = (
                 self.version_dir
                 / table
