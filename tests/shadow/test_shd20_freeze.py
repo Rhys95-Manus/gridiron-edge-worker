@@ -21,14 +21,25 @@ import pytest
 import yaml
 
 from ge.config import REPO_ROOT, load_params
+from ge.pricer_v0 import selection as sel
 from ge.pricer_v0.fitting import WindowFit
 from ge.pricer_v0.training import YardsPools
 from ge.shadow import freeze as fz
+from tests.shadow.test_prv10_selection import WINNERS
+from tests.shadow.test_prv10_selection import _record as selection_record
+
+
+def _write_selection(root: Path) -> None:
+    """A synthetic, valid selection record (sync 13: selection.yaml is a frozen file)."""
+    sel.write_selection(selection_record(), root / sel.SELECTION_REL)
 
 
 def _files(root: Path) -> list[str]:
     rels = [*fz.FROZEN_FILES, "src/ge/fake_a.py", "src/ge/fake_b.py"]
     for i, rel in enumerate(rels):
+        if rel == sel.SELECTION_REL:
+            _write_selection(root)
+            continue
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(f"synthetic content {i}\n".encode())
@@ -53,6 +64,7 @@ def test_frozen_files_are_the_spec_list() -> None:
         "config/fees.yaml",
         "config/kalshi_team_codes.yaml",
         "uv.lock",
+        "config/params_fitted/pv0/selection.yaml",
     )
     assert fz.FREEZE_REL == "config/shadow_freeze/v0.yaml"
     assert fz.YARD_POOLS_REL == "config/params_fitted/pv0/live_yard_pools.parquet"
@@ -291,6 +303,9 @@ def _freeze_root(tmp_path: Path) -> Path:
     for rel in fz.FROZEN_FILES:
         if rel == fz.YARD_POOLS_REL:
             continue
+        if rel == sel.SELECTION_REL:  # not committed yet (session 8C report): synthetic
+            _write_selection(tmp_path)
+            continue
         dst = tmp_path / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes((REPO_ROOT / rel).read_bytes())
@@ -352,3 +367,46 @@ def test_cli_freeze_check_passes_on_a_good_freeze(
     res = CliRunner().invoke(app, ["shadow", "freeze", "--check"])
     assert res.exit_code == 0, res.output
     assert f"freeze_id {m['freeze_id']}" in res.output and "OK" in res.output
+
+
+# ---- sync 13: the selected family per stat ----
+
+
+def test_manifest_records_the_selected_families(tmp_path: Path) -> None:
+    m = _freeze(tmp_path)
+    assert m["selected_families"] == WINNERS
+    digest = hashlib.sha256((tmp_path / sel.SELECTION_REL).read_bytes()).hexdigest()
+    assert m["files"][sel.SELECTION_REL] == digest  # type: ignore[index]
+
+
+def test_a_changed_selection_file_fails_the_check(tmp_path: Path) -> None:
+    _freeze(tmp_path)
+    p = tmp_path / sel.SELECTION_REL
+    p.write_bytes(p.read_bytes() + b"# edited\n")
+    res = fz.verify_freeze(tmp_path, params=load_params())
+    assert not res.ok and res.mismatches == (f"{sel.SELECTION_REL}: sha256 differs",)
+
+
+def test_build_manifest_refuses_an_inconsistent_selection(tmp_path: Path) -> None:
+    _files(tmp_path)
+    p = tmp_path / sel.SELECTION_REL
+    d = yaml.safe_load(p.read_text(encoding="utf-8"))
+    d["stats"]["receptions"]["selected_family"] = "negative_binomial"  # not the lowest
+    p.write_text(yaml.safe_dump(d), encoding="utf-8", newline="\n")
+    with pytest.raises(ValueError, match="PRV-10"):
+        fz.build_manifest(tmp_path, modules=("src/ge/fake_a.py",), params=load_params())
+
+
+def test_freeze_pricer_stops_before_writing_without_a_selection(tmp_path: Path) -> None:
+    root = _freeze_root(tmp_path)
+    (root / sel.SELECTION_REL).unlink()
+    rec = {"WR": (12.0, 3.0)}
+    with pytest.raises(fz.FreezeStop, match="selection"):
+        fz.freeze_pricer(
+            root,
+            fit=_fit({"WR": _mean(rec["WR"])}, {}),
+            pools=_pools(rec, {}),
+            modules=("src/ge/fake.py",),
+            params=load_params(),
+        )
+    assert not (root / fz.FREEZE_REL).exists() and not (root / fz.YARD_POOLS_REL).exists()

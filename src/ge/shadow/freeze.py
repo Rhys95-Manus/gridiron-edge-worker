@@ -9,7 +9,10 @@ config/params_fitted/pv0/live_yard_pools.parquet and read only from there; each 
 equal its fitted mean or the freeze stops. Every pricing call first recomputes every hash; any
 mismatch or missing file leaves every market of the snapshot unpriced as freeze_mismatch. The
 frozen pricer is shadow_version 0 and model_version 0; any change to a hashed item starts a new
-shadow version."
+shadow version. The selected family per stat is recorded in the freeze manifest, taken from
+config/params_fitted/pv0/selection.yaml, a committed record of the PRV-10 selection and the
+PRV-11 results (receptions negative binomial, receiving yards compound, rushing yards empirical
+ratio, as selected on 2026-11-28); that file's sha256 is hashed." (sync 13)
 
 Files are hashed as bytes, from disk (the git HEAD is not trusted: the live folder is a worktree
 that could be dirty). Params groups are hashed as canonical JSON of the effective entries the
@@ -37,6 +40,7 @@ import yaml
 
 from ge.config import REPO_ROOT, Params, load_params
 from ge.pricer_v0.fitting import WindowFit
+from ge.pricer_v0.selection import SELECTION_REL, load_selected_families
 from ge.pricer_v0.training import YardsPools
 
 SPEC_ID = "SHD-20"
@@ -46,7 +50,8 @@ ENTRY_POINT = "ge.shadow.pricing"
 FREEZE_REL = "config/shadow_freeze/v0.yaml"
 YARD_POOLS_REL = "config/params_fitted/pv0/live_yard_pools.parquet"
 # SHD-20: "the pv0 live fit files, config/params_fitted/v4/live.yaml, the frozen yard pools, ...
-# config/fees.yaml, config/kalshi_team_codes.yaml and uv.lock".
+# config/fees.yaml, config/kalshi_team_codes.yaml and uv.lock"; sync 13: "that file's
+# [selection.yaml's] sha256 is hashed".
 FROZEN_FILES = (
     "config/params_fitted/pv0/live.yaml",
     "config/params_fitted/pv0/live_empirical_ratio.parquet",
@@ -55,6 +60,7 @@ FROZEN_FILES = (
     "config/fees.yaml",
     "config/kalshi_team_codes.yaml",
     "uv.lock",
+    SELECTION_REL,
 )
 # SHD-20: "the params.yaml groups the pricer reads": name -> (params group, spec IDs; None = the
 # whole group).
@@ -142,7 +148,8 @@ def build_manifest(
     files: tuple[str, ...] = FROZEN_FILES,
 ) -> dict[str, Any]:
     """SHD-20: the manifest body (versions, entry point, per-file sha256 of modules and frozen
-    files, params group digests) plus its freeze_id. Every file must exist."""
+    files, params group digests, the selected family per stat read from selection.yaml) plus
+    its freeze_id. Every file must exist."""
     missing = [r for r in (*modules, *files) if not (repo_root / r).is_file()]
     if missing:
         raise FreezeStop(f"{SPEC_ID}: missing files: {missing}")
@@ -154,6 +161,7 @@ def build_manifest(
         "modules": {r: _sha256_file(repo_root / r) for r in sorted(modules)},
         "files": {r: _sha256_file(repo_root / r) for r in files},
         "params_groups": params_group_digests(params),
+        "selected_families": load_selected_families(repo_root / SELECTION_REL),
     }
     return {**body, "freeze_id": freeze_id_of(body)}
 
@@ -315,6 +323,10 @@ def freeze_pricer(
     for p in (manifest_path, pools_path):
         if p.exists():
             raise FreezeStop(f"{SPEC_ID}: {p} exists; the freeze is written once")
+    try:  # sync 13: the selection record must load before anything is written
+        load_selected_families(repo_root / SELECTION_REL)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise FreezeStop(f"{SPEC_ID}: {SELECTION_REL}: {type(exc).__name__}: {exc}") from exc
     fit = fit or read_fit_file("live", repo_root / "config" / "params_fitted" / "pv0")
     pools = pools or live_yard_pools()
     by_kind = {"per_reception": pools.per_reception, "per_carry": pools.per_carry}

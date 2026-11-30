@@ -9,7 +9,12 @@ that are due, and records every attempt so a window that closes without a snapsh
 miss reason. Close (SHD-05) and settle (SHD-13) are retrospective and run after the tick's
 snapshots, at the SHD-03 cadence (ge.shadow.cadence); each check is a job_runs row, and so is a
 tick that failed with an unexpected error (SHD-12 missed_error). Public GET endpoints only
-(CLAUDE.md rule 8)."""
+(CLAUDE.md rule 8).
+
+SHD-23: "Live pricing runs in the tick after every due snapshot is captured." When a pricer is
+wired (TickDeps.pricer_factory), the tick hands every T-24h / T-90m snapshot it captured to
+ge.shadow.live_pricing after the capture loop, status and attempt rows are all written; pricing
+never raises into the tick."""
 
 from __future__ import annotations
 
@@ -33,6 +38,16 @@ from ge.pricer_v0.scope import load_team_codes
 from ge.pricer_v0.teams import ScheduleGame, TeamMapError, load_team_map
 from ge.shadow.cadence import Cadence, close_due, settle_due
 from ge.shadow.close import closing_price
+from ge.shadow.live_pricing import (
+    PricerFactory,
+    PricingReport,
+    SnapshotToPrice,
+    run_live_pricing,
+    snapshot_from_part,
+)
+from ge.shadow.live_pricing import (
+    SnapshotPricer as SnapshotPricerLike,
+)
 from ge.shadow.reader import read_table
 from ge.shadow.schedule import (
     PRICING_MODE_CAPTURE,
@@ -70,6 +85,7 @@ class TickDeps:
     pull_schedules: Callable[[int], pl.DataFrame]
     mapper_factory: Callable[[int, dt.datetime], Mapper]
     code_commit: str | None
+    pricer_factory: PricerFactory | None = None  # SHD-23; None = capture only
 
 
 @dataclass
@@ -82,12 +98,14 @@ class TickReport:
     errors: list[str] = field(default_factory=list)
     status_rows: int = 0
     rows_written: dict[str, int] = field(default_factory=dict)
+    pricing: PricingReport | None = None
 
     def summary(self) -> str:
         return (
             f"schedules {self.schedules_source}; due {self.due}: ok {self.snapshots_ok}, "
             f"no_markets {self.no_markets}, api_error {self.api_errors}, "
             f"errors {len(self.errors)}; status rows {self.status_rows}; rows {self.rows_written}"
+            + ("" if self.pricing is None else f"; {self.pricing.summary()}")
         )
 
 
@@ -97,15 +115,17 @@ def _vdir(deps: TickDeps) -> Path:
 
 def _append(
     deps: TickDeps, table: str, rows: list[dict[str, Any]], report: TickReport | None
-) -> None:
-    """Write rows grouped by their (season, week) partition."""
+) -> list[Path]:
+    """Write rows grouped by their (season, week) partition. Returns the written parts."""
     groups: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for r in rows:
         groups[(int(r["season"]), int(r["week"]))].append(r)
+    parts = []
     for (season, week), grp in sorted(groups.items()):
-        deps.store.append(table, grp, season=season, week=week)
+        parts.append(deps.store.append(table, grp, season=season, week=week))
         if report is not None:
             report.rows_written[table] = report.rows_written.get(table, 0) + len(grp)
+    return parts
 
 
 def newest_schedules(
@@ -242,6 +262,7 @@ def run_tick(deps: TickDeps, only_games: set[str] | None = None) -> TickReport:
     only_games limits planning to those games (for a supervised manual tick)."""
     report = TickReport()
     now = deps.clock()
+    captured: list[tuple[Path, str]] = []
     vdir = _vdir(deps)
     start = capture_start(vdir, now)
     sched = newest_schedules(deps, now, allow_pull=True, report=report)
@@ -328,7 +349,7 @@ def run_tick(deps: TickDeps, only_games: set[str] | None = None) -> TickReport:
         try:
             if verdict is None:
                 raise StoreError(f"taken {taken.isoformat()} outside the window")
-            _append(deps, "snapshots", snap.rows, report)
+            snap_parts = _append(deps, "snapshots", snap.rows, report)
             if snap.book_rows:
                 _append(deps, "book_levels", snap.book_rows, report)
         except StoreError as exc:  # incl. KickoffPassed
@@ -350,7 +371,30 @@ def run_tick(deps: TickDeps, only_games: set[str] | None = None) -> TickReport:
             deps, "attempts", [{**base, "attempt_ts": t_try, "outcome": "ok", "detail": ""}], report
         )
         report.snapshots_ok += 1
+        if str(w.snapshot_type) in _PRICED_TYPES:
+            captured.extend((p, verdict) for p in snap_parts)
+    if deps.pricer_factory is not None:
+        report.pricing = run_live_pricing(
+            store=deps.store,
+            clock=deps.clock,
+            season=deps.season,
+            tick_start=now,
+            captured=_to_price(captured),
+            factory=deps.pricer_factory,
+            code_commit=deps.code_commit,
+        )
     return report
+
+
+def _to_price(captured: list[tuple[Path, str]]) -> list[SnapshotToPrice]:
+    """SHD-23: this tick's captured snapshots, read back as stored (never raises)."""
+    out = []
+    for part, status in captured:
+        try:
+            out.append(snapshot_from_part(part, pl.read_parquet(part), status))
+        except Exception:
+            log.exception("could not read back %s for pricing", part)
+    return out
 
 
 def run_close(deps: TickDeps) -> int:
@@ -595,15 +639,25 @@ def live_deps(version: str, http: Any) -> TickDeps:
     def now() -> dt.datetime:
         return dt.datetime.now(dt.UTC)
 
+    season = current_season()
+
+    def pricer() -> SnapshotPricerLike:
+        # SHD-23 / SHD-20: one frozen pricer per tick; imported here so a broken pricer
+        # module can never stop capture (the factory's errors become pricing_error rows).
+        from ge.shadow.pricing import frozen_pricer
+
+        return frozen_pricer(season)
+
     return TickDeps(
         store=ShadowStore(version, clock=now),
         kalshi=KalshiPublic(http, load_ingest().kalshi),
         clock=now,
-        season=current_season(),
+        season=season,
         raw_schedules=_raw_schedules,
         pull_schedules=_pull_schedules,
         mapper_factory=roster_mapper,
         code_commit=_code_commit(),
+        pricer_factory=pricer,
     )
 
 

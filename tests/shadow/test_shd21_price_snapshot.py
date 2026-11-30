@@ -197,6 +197,13 @@ def srow(
     }
 
 
+# SHD-18 (decision 2026-11-30): the flag is required for receptions and receiving-yards rows;
+# a dome game is never flagged, so it leaves every other outcome as it was.
+CALM = pr.WeatherFlag(
+    status="skip_roof", flag=False, reason=None, values_json=None, nws_pulled_at=None
+)
+
+
 def price(
     rows: list[dict[str, Any]],
     *,
@@ -207,6 +214,7 @@ def price(
     model: pr.PricerModel = MODEL,
     **kw: Any,
 ) -> pl.DataFrame:
+    kw.setdefault("weather", CALM)
     return pr.price_snapshot(
         pl.DataFrame(rows, infer_schema_length=None),
         pricing_mode=mode,
@@ -466,9 +474,22 @@ def test_the_weather_hook_flags_receiving_rows_only() -> None:
     assert out["U"]["weather_flag"] is None and not out["U"]["clv_excluded"]
 
 
-def test_without_the_weather_hook_the_weather_columns_are_null() -> None:
-    r = price([srow("A")]).row(0, named=True)
+@pytest.mark.parametrize("series", ["KXNFLREC", "KXNFLRECYDS"])
+def test_the_weather_flag_is_required_for_receptions_and_receiving_rows(series: str) -> None:
+    rows = [srow("A", series, 40), srow("U", "KXNFLRSHYDS", 50, "P2")]
+    with pytest.raises(ValueError, match="SHD-18"):
+        price(rows, weather=None)
+
+
+def test_a_rushing_only_snapshot_needs_no_weather_flag() -> None:
+    r = price([srow("U", "KXNFLRSHYDS", 50, "P2")], weather=None).row(0, named=True)
     assert r["weather_status"] is None and r["weather_flag"] is None
+
+
+def test_a_calm_flag_is_logged_on_receiving_rows_and_keeps_them_in_clv() -> None:
+    r = price([srow("A")]).row(0, named=True)
+    assert r["weather_status"] == "skip_roof" and r["weather_flag"] is False
+    assert not r["clv_excluded"]
 
 
 # ---- price_inputs rows and the model loader ----
@@ -483,6 +504,7 @@ def test_price_input_rows() -> None:
     assert r["pulled_at"] < TAKEN and r["pricing_mode"] == "live"
 
 
-def test_the_selected_families_have_no_home_yet() -> None:
-    with pytest.raises(NotImplementedError, match="PRV-10"):
-        pr.load_selected_families()
+def test_the_selected_families_come_from_the_selection_record() -> None:
+    from ge.pricer_v0 import selection
+
+    assert pr.load_selected_families is selection.load_selected_families

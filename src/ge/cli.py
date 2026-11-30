@@ -683,3 +683,45 @@ def pricer_evaluate_cmd(
         print(f"{stat}: winner {r['winner']}, PRV-11 {'PASS' if r['prv11']['passed'] else 'FAIL'}")
     print(f"done {res['runtime_s']}s -> {dest / 'results.json'}")
     print(ATTRIBUTION)
+
+
+@pricer.command("selection")
+def pricer_selection_cmd(
+    results: Annotated[Path, typer.Option(help="results.json written by ge pricer-v0 evaluate.")],
+    out: Annotated[Path, typer.Option(help="Where to write the record (written once).")],
+    code_commit: Annotated[str, typer.Option(help="The commit the evaluation ran on.")],
+    selected_on: Annotated[str, typer.Option(help="The selection date (YYYY-MM-DD).")],
+) -> None:
+    """PRV-10 / SHD-20: write the selection record from an evaluation's results.json, with the
+    sha256 of every scored fit file. Each fit file on disk must match the given commit."""
+    import hashlib
+    import json
+    import subprocess
+
+    from ge.config import REPO_ROOT
+    from ge.pricer_v0.selection import SCORED_FIT_FILES, selection_record, write_selection
+
+    fit_sha: dict[str, str] = {}
+    for rel in SCORED_FIT_FILES:
+        disk = (REPO_ROOT / rel).read_bytes()
+        at_commit = subprocess.run(
+            ["git", "show", f"{code_commit}:{rel}"], cwd=REPO_ROOT, capture_output=True, check=True
+        ).stdout
+        if at_commit != disk:
+            raise typer.BadParameter(f"{rel} on disk differs from {code_commit}")
+        fit_sha[rel] = hashlib.sha256(disk).hexdigest()
+    raw = results.read_bytes()
+    record = selection_record(
+        json.loads(raw),
+        code_commit=code_commit,
+        fit_sha256=fit_sha,
+        selected_on=selected_on,
+        results_sha256=hashlib.sha256(raw).hexdigest(),
+    )
+    path = write_selection(record, out)
+    for stat, r in record["stats"].items():
+        print(
+            f"{stat}: {r['selected_family']} (PRV-11 {'PASS' if r['prv11']['passed'] else 'FAIL'})"
+        )
+    print(f"written {path}")
+    print(ATTRIBUTION)

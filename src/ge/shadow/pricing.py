@@ -19,8 +19,10 @@ SHD-08 F (one contract, rounded up to the cent) is the fee in EDG-03's cost: c =
 SHD-10: "Buy YES or NO when the EDG-03 yardage and stat-prop thresholds hold against the
 order-book ask: edge after fees at least 5¢, ROI at least 10%, bid/ask spread at most 6¢."
 
-The SHD-18 weather flag is a hook (WeatherFlag), computed in session 8C; without it the weather
-columns stay null. Nothing here reads the shadow store or writes anything.
+SHD-18: the weather flag (ge.shadow.weather_flag) is required on every pricing call whose
+snapshot has receptions or receiving-yards rows (decision 2026-11-30). price_snapshot and
+unpriced_snapshot read nothing; FrozenPricer.price reads the raw store (inputs, NWS) but never
+the shadow store, and nothing here writes anything.
 
 Data: nflverse; charting: FTN Data via nflverse; expected points: ffopportunity (ffverse) via
 nflverse; data license not stated by the source.
@@ -33,7 +35,7 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import polars as pl
 
@@ -59,14 +61,19 @@ from ge.pricer_v0.projection import (
     project,
 )
 from ge.pricer_v0.reasons import PricerUnpriced
+from ge.pricer_v0.selection import SELECTION_REL, load_selected_families
 from ge.pricer_v0.training import YardsPools
 from ge.shadow.freeze import (
     MODEL_VERSION,
     YARD_POOLS_REL,
     FreezeCheck,
     read_yard_pools,
+    verify_freeze,
 )
-from ge.shadow.pricing_inputs import PRIOR_SEASON_NEEDED, PricingInputs
+from ge.shadow.pricing_inputs import PRIOR_SEASON_NEEDED, PricingInputs, open_game_for_pricing
+from ge.shadow.weather_flag import WeatherFlag, weather_flag
+
+__all__ = ["WeatherFlag", "load_selected_families"]
 
 SPEC_ID = "SHD-21"
 PRICING_MODES = ("live", "after_the_fact")
@@ -188,15 +195,6 @@ class PricerModel:
     selected: Mapping[str, str]
 
 
-def load_selected_families() -> Mapping[str, str]:
-    """PRV-10: "the selected family is the candidate with the lowest log loss summed over the
-    2022-2024 walk-forward pairs". The spec gives no committed place the selection is read
-    from, so the live pricer cannot load it yet (question for the shadow chat, session 8B)."""
-    raise NotImplementedError(
-        "PRV-10 / SHD-20: the selected family per stat has no spec'd committed home yet"
-    )
-
-
 def load_model(season: int, repo_root: Path | None = None) -> PricerModel:
     """SHD-20: the frozen pricer v0 for a target season: v4 live (PRV-03), pv0 live, the yard
     pools read only from the frozen file, and the selected families."""
@@ -207,7 +205,7 @@ def load_model(season: int, repo_root: Path | None = None) -> PricerModel:
         prv03_fit=load_prv03_fit(season),
         fit=fit,
         pools=read_yard_pools(root / YARD_POOLS_REL, fit),
-        selected=load_selected_families(),
+        selected=load_selected_families(root / SELECTION_REL),
     )
 
 
@@ -218,18 +216,6 @@ class Recheck:
     mapped: bool
     gsis_id: str | None
     nflverse_team: str | None
-
-
-@dataclass(frozen=True)
-class WeatherFlag:
-    """SHD-18 hook (computed in session 8C): the game's weather status, whether receiving and
-    receptions rows are flagged, why, the values that set it (JSON) and the NWS pull used."""
-
-    status: str
-    flag: bool
-    reason: str | None
-    values_json: str | None
-    nws_pulled_at: dt.datetime | None
 
 
 def player_projections(
@@ -347,8 +333,7 @@ def _family_ladder(
             return None, no_params, None, None, None
         mu_rec = None if rec_proj is None else rec_proj.mu
         if mu_rec is None:
-            # PRV-05: "A player with receptions μ ≤ 0 is unpriced as mu_not_positive"; a
-            # receptions μ left unset by PRV-03 is read the same way (session 8B report).
+            # PRV-05: "A receptions μ that PRV-03 leaves unset counts as ≤ 0." (sync 13)
             return None, PricerUnpriced.MU_NOT_POSITIVE.value, None, None, None
         got = CompoundReceivingYards(n_fam, pool).p_over(mu, mu_rec, strikes, rng, n)
     elif stat == "rushing_yards":
@@ -372,6 +357,12 @@ def _one_snapshot(rows: pl.DataFrame) -> dict[str, Any]:
     if keys.height != 1:
         raise ValueError(f"{SPEC_ID}: price_snapshot takes the rows of one snapshot")
     return keys.row(0, named=True)
+
+
+def _has_weather_rows(rows: pl.DataFrame) -> bool:
+    if "series" not in rows.columns:
+        return False
+    return any(SERIES_STAT.get(str(s)) in WEATHER_STATS for s in rows["series"].to_list())
 
 
 def _fee(ask: int | None, series: str, fees: Fees, sensitivity: bool = False) -> int | None:
@@ -404,6 +395,11 @@ def price_snapshot(
             "SHD-22: after-the-fact pricing needs the PRV-02 re-check; live pricing takes none"
         )
     _one_snapshot(rows)
+    if weather is None and _has_weather_rows(rows):
+        raise ValueError(
+            "SHD-18: the weather flag is required when a snapshot has receptions or "
+            "receiving-yards rows"
+        )
     fees = fees or load_fees()
     rows = rows.sort("ticker")
     recs = list(rows.iter_rows(named=True))
@@ -629,3 +625,164 @@ def price_input_rows(
         }
         for rec in inputs.records
     ]
+
+
+# ---- what the tick calls (SHD-23); the tick glue itself is ge.shadow.live_pricing ----
+
+
+@dataclass(frozen=True)
+class PricedSnapshot:
+    """One snapshot's prices rows (PRICES_SCHEMA) and its price_inputs rows."""
+
+    prices: pl.DataFrame
+    inputs: list[dict[str, Any]]
+
+
+class SnapshotLike(Protocol):
+    """The captured snapshot the tick hands over (ge.shadow.live_pricing.SnapshotToPrice)."""
+
+    @property
+    def game_id(self) -> str: ...
+    @property
+    def taken_ts(self) -> dt.datetime: ...
+    @property
+    def kickoff_utc(self) -> dt.datetime: ...
+    @property
+    def snapshot_type(self) -> str: ...
+    @property
+    def snapshot_status(self) -> str: ...
+    @property
+    def part_sha256(self) -> str | None: ...
+    @property
+    def rows(self) -> pl.DataFrame: ...
+
+
+def unpriced_snapshot(
+    rows: pl.DataFrame,
+    *,
+    reason: str,
+    detail: str | None,
+    pricing_mode: str,
+    snapshot_status: str,
+    priced_at: dt.datetime,
+    freeze_id: str | None,
+    snapshot_part_sha256: str | None,
+    fees: Fees | None = None,
+) -> pl.DataFrame:
+    """SHD-21 / SHD-23: every market row of one snapshot unpriced with one reason
+    (pricing_error, pricing_deferred): keys, book, fees and the CLV/SHD-17 flags as in
+    price_snapshot; no projection, p, cost, edge or action."""
+    if pricing_mode not in PRICING_MODES:
+        raise ValueError(f"{SPEC_ID}: pricing_mode must be one of {PRICING_MODES}")
+    _one_snapshot(rows)
+    fees = fees or load_fees()
+    clv_why = [] if snapshot_status in CLV_STATUSES else [f"snapshot_status:{snapshot_status}"]
+    shd17_why = clv_why + (["after_the_fact"] if pricing_mode == "after_the_fact" else [])
+    out = []
+    for r in rows.sort("ticker").iter_rows(named=True):
+        series = str(r.get("series"))
+        row: dict[str, Any] = dict.fromkeys(PRICES_SCHEMA)
+        row.update(
+            {
+                "game_id": r["game_id"],
+                "season": r.get("season"),
+                "week": r.get("week"),
+                "kickoff_utc": r["kickoff_utc"],
+                "snapshot_type": r["snapshot_type"],
+                "target_ts": r.get("target_ts"),
+                "taken_ts": r["taken_ts"],
+                "ticker": r["ticker"],
+                "snapshot_written_at": r.get("written_at"),
+                "snapshot_part_sha256": snapshot_part_sha256,
+                "series": r.get("series"),
+                "stat": SERIES_STAT.get(series),
+                "x": r.get("x"),
+                "floor_strike": r.get("floor_strike"),
+                "gsis_id": r.get("gsis_id"),
+                "nflverse_team": r.get("nflverse_team"),
+                "team_code": r.get("team_code"),
+                "pricing_mode": pricing_mode,
+                "model_version": MODEL_VERSION,
+                "freeze_id": freeze_id,
+                "priced_at": priced_at,
+                "priced": False,
+                "unpriced_reason": reason,
+                "reason_detail": None if detail is None else detail[:_DETAIL_MAX],
+                **{c: r.get(c) for c in _BOOK},
+                "fee_yes_cc": _fee(r.get("yes_ask_cc"), series, fees),
+                "fee_no_cc": _fee(r.get("no_ask_cc"), series, fees),
+                "fee_yes_100_total_cc": _fee(r.get("yes_ask_cc"), series, fees, True),
+                "fee_no_100_total_cc": _fee(r.get("no_ask_cc"), series, fees, True),
+                "clv_excluded": bool(clv_why),
+                "clv_exclusion_reasons": json.dumps(clv_why),
+                "shd17_excluded": bool(shd17_why),
+                "shd17_exclusion_reasons": json.dumps(shd17_why),
+            }
+        )
+        out.append(row)
+    return pl.DataFrame(out, schema=PRICES_SCHEMA)
+
+
+class FrozenPricer:
+    """SHD-20 / SHD-23: one pricing call's frozen pricer. The freeze check is done once, when
+    the call starts; the model is loaded on first use, only when the check passed."""
+
+    def __init__(
+        self, freeze: FreezeCheck, season: int, *, repo_root: Path, data_root: Path
+    ) -> None:
+        self.freeze = freeze
+        self.season = season
+        self.repo_root = repo_root
+        self.data_root = data_root
+        self._model: PricerModel | None = None
+
+    def model(self) -> PricerModel:
+        if self._model is None:
+            self._model = load_model(self.season, self.repo_root)
+        return self._model
+
+    def price(
+        self, snap: SnapshotLike, *, priced_at: dt.datetime, pricing_mode: str = "live"
+    ) -> PricedSnapshot:
+        """Live pricing of one captured snapshot: the SHD-18 flag, the SHD-22 inputs at its own
+        taken_ts and price_snapshot (freeze_mismatch rows when the check failed)."""
+        weather = (
+            weather_flag(snap.game_id, snap.kickoff_utc, snap.taken_ts, root=self.data_root)
+            if _has_weather_rows(snap.rows)
+            else None
+        )
+        inputs = model = None
+        if self.freeze.ok:
+            inputs = open_game_for_pricing(snap.game_id, snap.taken_ts, root=self.data_root)
+            model = self.model()
+        prices = price_snapshot(
+            snap.rows,
+            pricing_mode=pricing_mode,
+            snapshot_status=snap.snapshot_status,
+            freeze=self.freeze,
+            inputs=inputs,
+            model=model,
+            priced_at=priced_at,
+            snapshot_part_sha256=snap.part_sha256,
+            weather=weather,
+        )
+        in_rows = (
+            []
+            if inputs is None
+            else price_input_rows(
+                inputs, snapshot_type=snap.snapshot_type, pricing_mode=pricing_mode
+            )
+        )
+        return PricedSnapshot(prices, in_rows)
+
+
+def frozen_pricer(
+    season: int, *, repo_root: Path | None = None, data_root: Path | None = None
+) -> FrozenPricer:
+    """SHD-20: "Every pricing call first recomputes every hash"."""
+    from ge.ingest.raw import DATA_ROOT
+
+    root = repo_root or REPO_ROOT
+    return FrozenPricer(
+        verify_freeze(root), season, repo_root=root, data_root=data_root or DATA_ROOT
+    )
