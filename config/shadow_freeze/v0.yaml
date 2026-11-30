@@ -1,0 +1,61 @@
+entry_point: ge.shadow.pricing
+files:
+  config/fees.yaml: 136dd44e676292e486305d7b9d37138c14983ae638a36fbd57526cac034bcce4
+  config/kalshi_team_codes.yaml: 7222360d11b90d5c3718791e50b4bd89d251bd4a597a737c111f107ee584d132
+  config/params_fitted/pv0/live.yaml: 343575a99983dce58d64076989aaf9fb1b2adc3448f136557fc333e02a8d434c
+  config/params_fitted/pv0/live_empirical_ratio.parquet: 0c2fb60adf11436b5775d99579845ca69b54265cc10433b4de9f5f0485e4506c
+  config/params_fitted/pv0/live_yard_pools.parquet: ea523e0f2150558b8164aa676732d13fe5dfb145b4ff95aca2be30c90bba69e3
+  config/params_fitted/v4/live.yaml: 954bca3f0c3a90d53dee613550ea912fcab84a90c5317138149aff8d0d30be75
+  config/pricer_v0/selection.yaml: e266900cc49d61dbe1df4bd759e00e945c7c64087b25f9fae4b3491a8b70c4a3
+  uv.lock: 292abe4e22a0f81cb80bf093e9be22371db8a44741217425d21d4d013dbe68ad
+freeze_id: dc3cf6e28b5f1ede7c39f56b6be8160eee297f78a5f93d152f0191afbef9a0a6
+model_version: '0'
+modules:
+  src/ge/__init__.py: 2bc7a3298182fda699963c6d990a9e1540bfa27e00b9bbffb960529211c96ee1
+  src/ge/config.py: 322e0f9f906ba9958b67651d4db66b4bad21c949f54b14259162e89b3a6c78f8
+  src/ge/edge/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  src/ge/edge/fees.py: fa1e7d426817154a60b79e98c756072439b55eb12bb3bfc38e37d1de5aafe46e
+  src/ge/fit/__init__.py: d723ae04a6619902693e5710d2691c2dd85ea74871012ff77a2bf24163835927
+  src/ge/fit/splithalf.py: 9a682b7932da2661b3112e602a599a41285c9dc55815c07bcc1d34a0fbf782d2
+  src/ge/ingest/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  src/ge/ingest/nflverse.py: 17960c1cacb3ba5e6679f02670da9686399e504bdbef82c70cd9ec32c8b64a31
+  src/ge/ingest/prices.py: dc5a4f174ed05fb52c7cebf738a97a287a5c25fd044bf4dda19364fdfa28af9a
+  src/ge/ingest/raw.py: 37232849fb6e64ccf3ced3ae763f9e6aa451eea1560904d50f7edfab1f96cc6f
+  src/ge/metrics/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  src/ge/metrics/coaching.py: a93684566d77fe9d4cb133f6833050605f3630a4dfe71dc5a0c5eb093309c0ca
+  src/ge/metrics/context.py: f42d8bf73fa59d7fe533c31ae99726e07cf378af6201cd0bae26f308f03d1194
+  src/ge/metrics/conventions.py: f07352b6c7d1f04c687b2a59438a82bba320adeeb4a9f3c4a24ea1415c257fd9
+  src/ge/metrics/engine.py: b84b7c5105c5ef8b6aba0066cce482d8c3c31a51b53adcf44322557708ccf85f
+  src/ge/metrics/expected.py: 3a5ec12069ef02bbabff9202a9a497ea31402d9a569549777e6647d5068a9aab
+  src/ge/metrics/plays.py: 922d73fd03553b7f75a30aaa24bf1877ab13a91499a742bad85834fee33e1ded
+  src/ge/pricer_v0/__init__.py: e7c67b1638983ff30c12375e0b4175d53debdbbbdfd5ec5f142a352a9ecd8c13
+  src/ge/pricer_v0/availability.py: b9df2f0a7d3b8e11f04b889f30474d1265bf152530e3d23946217b905be5cd22
+  src/ge/pricer_v0/distributions.py: 4c300704b260a0b77d1ee8aefc908e6595b6b739ba3e0eb18e73c1dc37c43070
+  src/ge/pricer_v0/fitting.py: 468b0ab25d2c8797e15ff8f89566b7c8e591ad9f718ffcc8de5c046c2ca49b12
+  src/ge/pricer_v0/projection.py: 3d11e731da575d11fdb06f8653f6925e5524aa5ab28661dddd98dd4a2c5cf022
+  src/ge/pricer_v0/reasons.py: 3d945a7fb5be666b5cd217fe371eee09943b1df499b882850a1613b6e02a4ab0
+  src/ge/pricer_v0/selection.py: e7d32453fed0a9c72ccc987654b7a6b2499bf58791cea96c1e7a7ef123ab13c1
+  src/ge/pricer_v0/training.py: 3431c782d8c5848ce8a92a3ab0b9151c6f6e30f114f40f63d4e3a27ebe80e185
+  src/ge/shadow/__init__.py: 2dbfd9aacb1170ccefd6b1f3dee70decc7cdb810eba89fd3ad5caf8bc50c6d05
+  src/ge/shadow/freeze.py: c26d81bec60de71785e356607f4982e6b03c8cf369ea0fadaf9981242422011c
+  src/ge/shadow/pricing.py: 070ecbcb33e5805c32b074a0eb39bd3b5f8a4635edc231a9e722cde6e8b0a52f
+  src/ge/shadow/pricing_inputs.py: 50438d993e3340986b009e2e724f5584913842c8c7c695e95a8fd919838cc5c9
+  src/ge/shadow/weather_flag.py: 89c334386defe896a03ac7c4ca1cf9772ba10b0c72c7795a878782abe5b98d93
+  src/ge/store/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  src/ge/store/holdout.py: ec9ab8b2d6bdf0c0ba2281917ad9290f528df0b668db4f2ab1346368ff5941c5
+  src/ge/store/known_at.py: edea75c242deecf20e02c2b06452b3aaa70d1464fa9d1c38b0ee4f962f5a7016
+  src/ge/store/snapshot.py: 5604d974f1cb7bc48d47dbeec2b4bf30b1fdfa04e3b6e56998423cdc7b7b1c40
+  src/ge/store/vintage.py: f7e1b3f7aee860b5457ae0c4c3c80c239fb948cff7ae08ce9566b3bc0638b335
+params_groups:
+  backtest/BT-01: 2d40d4b71d285cba41eee5558261cc3bb9a3cf35c469a5af43becd18154fb3a0
+  edge/EDG-03,EDG-04: d265cc3bb404bdbb063edabf6da0e6a30c7a1b99a42a37470df016eeb13fa0c1
+  environment/MTC-05: e0fd442a454136c85e2a916ac252ce4221f4f0cdf87b21ff4f86e131e86b83a8
+  player/PLY-35: 18a349376af8ea64f0a483ca1ed169ff3d173701b6be0cfd9fdf1361b9748bfe
+  pricer_v0: 53270e135be70e13eba098a4687fc343e785e249bae6d3b2d814fed39891c65f
+  shadow: 84fc16b768a82c91392a378b50f8b06fa0a62414ec6b0a725f6b3aa476c52db0
+selected_families:
+  receiving_yards: compound
+  receptions: negative_binomial
+  rushing_yards: empirical_ratio
+shadow_version: '0'
+spec_id: SHD-20
