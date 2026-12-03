@@ -20,9 +20,9 @@ Readings (session 8C report):
 - deferred snapshots are carried in price_runs.deferred_json and picked up by the next tick
   until they have prices rows; nothing else from earlier ticks is priced live.
 
-SHD-23 (sync 14): "The freeze check runs once per tick's pricing call. A deferred snapshot first
-reached at or after kickoff gets no prices rows and is counted in price_runs; so is a snapshot
-whose captured rows cannot be read back." Each is counted once: price_runs.n_past_kickoff /
+SHD-23 (sync 15): "The freeze check runs once per tick's pricing call. A deferred snapshot first
+reached at or after kickoff gets no prices rows and is counted once in price_runs; so is a
+snapshot whose captured rows cannot be read back." Each is counted once: price_runs.n_past_kickoff /
 past_kickoff_json and n_unreadable / unreadable_json, and a snapshot listed there is not picked
 up again by later ticks (it never gets a prices row, so it would otherwise stay pending).
 

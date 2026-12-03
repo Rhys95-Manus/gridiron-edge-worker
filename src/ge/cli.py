@@ -581,6 +581,64 @@ def shadow_verify_cmd(shadow_version: ShadowVersion = DEFAULT_SHADOW_VERSION) ->
     raise typer.Exit(1 if problems else 0)
 
 
+@shadow.command("price")
+def shadow_price_cmd(
+    after_the_fact: Annotated[
+        bool,
+        typer.Option(
+            "--after-the-fact", help="Price stored snapshots that have no prices rows (SHD-22)."
+        ),
+    ] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Price in memory, write nothing, print counts.")
+    ] = False,
+    shadow_version: ShadowVersion = DEFAULT_SHADOW_VERSION,
+) -> None:
+    """SHD-22: after-the-fact pricing, in the live folder with ShadowTick disabled. Live pricing
+    runs only inside the tick (SHD-23)."""
+    import logging
+
+    from ge.config import REPO_ROOT
+    from ge.ingest.nflverse import current_season
+    from ge.shadow import after_the_fact as atf
+    from ge.shadow.pricing import frozen_pricer
+    from ge.shadow.store import ShadowStore
+    from ge.shadow.tick import _code_commit, roster_mapper
+
+    if not after_the_fact:
+        print("SHD-23: live pricing runs only in the tick; use --after-the-fact")
+        raise typer.Exit(2)
+    logging.basicConfig(level=logging.WARNING)
+    try:
+        atf.preflight(branch=atf.current_branch(REPO_ROOT), task=atf.query_tick_task())
+        season = current_season()
+        fp = frozen_pricer(season)
+        print(f"freeze_id {fp.freeze.freeze_id}: {'OK' if fp.freeze.ok else 'MISMATCH'}")
+
+        def now() -> dt.datetime:
+            return dt.datetime.now(dt.UTC)
+
+        rep = atf.run_after_the_fact(
+            store=ShadowStore(shadow_version, clock=now),
+            season=season,
+            pricer=atf.FrozenAfterTheFactPricer(fp),
+            clock=now,
+            code_commit=_code_commit(),
+            mapper_factory=roster_mapper,
+            dry_run=dry_run,
+        )
+    except atf.Refused as exc:
+        print(f"REFUSED {exc}")
+        raise typer.Exit(1) from exc
+    for line in rep.lines():
+        print(line)
+    if dry_run:
+        print("dry run: nothing written")
+    else:
+        print(f"price_runs row written: {rep.wrote_run}")
+    print(ATTRIBUTION)
+
+
 @shadow.command("freeze")
 def shadow_freeze_cmd(
     check: Annotated[
