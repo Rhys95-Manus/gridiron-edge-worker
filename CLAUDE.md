@@ -13,8 +13,9 @@ The build order is docs/BUILD_PLAN.md. Work on ONE phase per session.
 - If the spec does not define something you need, STOP and ask. Do not guess.
 
 ## Non-negotiables
-1. No numbers from memory. Every constant lives in config/params.yaml or
-  config/fees.yaml with its spec ID and a status of initial or fitted.
+1. No numbers from memory. Every constant lives in config/params.yaml,
+  config/fees.yaml or config/shadow_monitoring.yaml (SHD-24/25 monitoring
+  constants only) with its spec ID and a status of initial or fitted.
 2. Never write real-world facts into code: no player names, stats, injuries,
   coaches or schedules. Test fixtures come from downloaded data, with the
   source and pull date recorded in the fixture file.
