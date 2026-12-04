@@ -73,6 +73,16 @@ _PRICED_TYPES = (str(SnapshotType.T24H), str(SnapshotType.T90M))
 _STORE_COLS = ("shadow_version", "written_at", "pricing_mode", "pull_ts")
 
 
+@dataclass(frozen=True)
+class MonitorPaths:
+    """SHD-24 / SHD-25: where the tick writes the report and health files, and the repo root
+    the health check's freeze check reads (ge.shadow.monitor)."""
+
+    reports_dir: Path
+    logs_dir: Path
+    freeze_root: Path
+
+
 @dataclass
 class TickDeps:
     """Everything a job touches, injectable for tests."""
@@ -86,6 +96,7 @@ class TickDeps:
     mapper_factory: Callable[[int, dt.datetime], Mapper]
     code_commit: str | None
     pricer_factory: PricerFactory | None = None  # SHD-23; None = capture only
+    monitor: MonitorPaths | None = None  # SHD-24 / SHD-25; None = no report or health check
 
 
 @dataclass
@@ -535,6 +546,7 @@ class ScheduledReport:
     tick: TickReport
     close_rows: int | None = None
     settle_rows: int | None = None
+    monitors: dict[str, str] = field(default_factory=dict)  # SHD-24 / SHD-25 runs, if any
 
 
 def run_job(deps: TickDeps, job: str) -> int:
@@ -572,6 +584,16 @@ def run_scheduled(deps: TickDeps, only_games: set[str] | None = None) -> Schedul
         rep.close_rows = run_job(deps, "close")
     if settle_due(deps.clock(), _last_run(vdir, "settle"), Cadence.from_params(load_params())):
         rep.settle_rows = run_job(deps, "settle")
+    if deps.monitor is not None:
+        # SHD-24 / SHD-25: last, after capture, pricing, close and settle; imported here so a
+        # broken monitor module can never stop capture. run_monitors itself never raises.
+        try:
+            from ge.shadow.monitor import run_monitors
+
+            rep.monitors = run_monitors(deps, deps.monitor)
+        except Exception as exc:
+            log.exception("SHD-24/25 monitors could not start")
+            rep.monitors = {"monitors": f"could not start: {type(exc).__name__}: {exc}"}
     return rep
 
 
@@ -669,6 +691,9 @@ def live_deps(version: str, http: Any) -> TickDeps:
         mapper_factory=roster_mapper,
         code_commit=_code_commit(),
         pricer_factory=pricer,
+        monitor=MonitorPaths(
+            reports_dir=REPO_ROOT / "reports", logs_dir=REPO_ROOT / "logs", freeze_root=REPO_ROOT
+        ),
     )
 
 

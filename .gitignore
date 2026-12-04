@@ -7,3 +7,5 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+# SHD-24 CLV reports written by ge shadow report (reports/phase4 stays tracked)
+/reports/clv-*.md

@@ -1,0 +1,23 @@
+# Shadow monitoring constants (SHD-24 CLV report, SHD-25 daily health check).
+#
+# Kept outside config/params.yaml by Rhys's ruling of 2026-12-03 (session 9A): every
+# params.yaml entry needs a field in src/ge/config.py, a frozen module (SHD-20), so adding them
+# there would break freeze_id dc3cf6e2...a0a6. Same entry format as params.yaml: spec_id,
+# value, status (initial | fitted) and a source quoting docs/MODEL_SPEC.md word for word.
+# tests/shadow/test_shd24_25_monitoring.py checks every source against the spec.
+#
+# The report's other numbers are already in params.yaml: SHD-09 (B, 95%, 20 games), SHD-11
+# (50c tie-break), SHD-12 (week flags), SHD-17 (300 positions, 20 games, 5th percentile, 0c)
+# and SHD-03's 09:00 ET settle (shadow.shd_03_settle_et_minute_of_day).
+
+report:
+  shd_24_report_weekday: {spec_id: SHD-24, value: Tuesday, status: initial, source: 'The tick runs the report once each Tuesday after the 09:00 ET settle; it can also be run by hand.'}
+
+health:
+  # 09:15 ET as minutes after midnight ET (9 x 60 + 15 = 555).
+  shd_25_health_et_minute_of_day: {spec_id: SHD-25, value: 555, status: initial, source: 'Once a day, the first tick at or after 09:15 ET writes logs/health-YYYY-MM-DD.md and overwrites logs/health-latest.md with the same text, reading the store read-only.'}
+  shd_25_lookback_hours: {spec_id: SHD-25, value: 24, status: initial, source: 'It covers the 24 hours before it runs'}
+  shd_25_lookahead_hours: {spec_id: SHD-25, value: 24, status: initial, source: 'It also lists the snapshot targets due in the next 24 hours.'}
+  # Read as GB = 10^9 bytes (decimal); Windows Explorer's "GB" is 2^30 bytes. The health file
+  # prints the free bytes too. Open question for the shadow chat (session 9A report).
+  shd_25_min_free_disk_gb: {spec_id: SHD-25, value: 5, status: initial, source: 'a tick that exited with an error, or free disk under 5 GB.'}

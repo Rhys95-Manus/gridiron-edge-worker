@@ -528,9 +528,11 @@ def _shadow_run(job: str, shadow_version: str, only_game: str | None) -> None:
         return "not due" if n is None else f"{n} rows"
 
     logging.basicConfig(level=logging.WARNING)
+    start = dt.datetime.now(dt.UTC)
+    outcome, detail = "error", ""
     with kalshi_http(load_ingest()) as http:
-        deps = live_deps(shadow_version, http)
         try:
+            deps = live_deps(shadow_version, http)
             if job == "tick":
                 rep = run_scheduled(deps, {only_game} if only_game else None)
                 print(f"tick: {rep.tick.summary()}")
@@ -539,11 +541,33 @@ def _shadow_run(job: str, shadow_version: str, only_game: str | None) -> None:
                 if not only_game:
                     print(f"close: {rows(rep.close_rows)}")
                     print(f"settle: {rows(rep.settle_rows)}")
+                    for name, what in sorted(rep.monitors.items()):
+                        print(f"{name}: {what}")
             else:
                 print(f"{job}: {rows(run_job(deps, job))}")
+            outcome = "ok"
+        except BaseException as exc:
+            detail = f"{type(exc).__name__}: {exc}"[:500]
+            raise
         finally:
-            print(f"requests {http.attempts}, HTTP 429 x{http.retryable_by_status.get(429, 0)}")
+            n_req, n_429 = http.attempts, http.retryable_by_status.get(429, 0)
+            print(f"requests {n_req}, HTTP 429 x{n_429}")
+            if job == "tick":
+                _ledger_tick(start, outcome, n_req, n_429, detail)
     print(ATTRIBUTION)
+
+
+def _ledger_tick(start: dt.datetime, outcome: str, requests: int, n_429: int, detail: str) -> None:
+    """SHD-25: one line in logs/tick_runs.jsonl per tick (ticks run, exits with an error,
+    Kalshi requests and 429s are not in the store). Never raises into the tick."""
+    try:
+        from ge.config import REPO_ROOT
+        from ge.shadow.health import TickRun, append_tick_run
+
+        end = dt.datetime.now(dt.UTC)
+        append_tick_run(REPO_ROOT / "logs", TickRun(start, end, outcome, requests, n_429, detail))
+    except Exception as exc:
+        print(f"tick ledger not written: {type(exc).__name__}: {exc}")
 
 
 @shadow.command("tick")
@@ -579,6 +603,83 @@ def shadow_verify_cmd(shadow_version: ShadowVersion = DEFAULT_SHADOW_VERSION) ->
         print(f"PROBLEM {p}")
     print(f"verify v{shadow_version}: {'OK' if not problems else f'{len(problems)} problems'}")
     raise typer.Exit(1 if problems else 0)
+
+
+StoreRoot = Annotated[
+    Path | None,
+    typer.Option(
+        "--store-root",
+        help="Shadow store base (holds v<version>/); default data/shadow. Read only.",
+    ),
+]
+
+
+@shadow.command("report")
+def shadow_report_cmd(
+    out_dir: Annotated[
+        Path | None,
+        typer.Option("--out-dir", help="Where to write clv-YYYY-MM-DD.md; default reports/."),
+    ] = None,
+    store_root: StoreRoot = None,
+    shadow_version: ShadowVersion = DEFAULT_SHADOW_VERSION,
+) -> None:
+    """SHD-24: the CLV report from the shadow store (read-only), by hand. The tick also runs it
+    each Tuesday after the 09:00 ET settle."""
+    from ge.config import REPO_ROOT
+    from ge.shadow.clv_report import write_report
+    from ge.shadow.store import SHADOW_BASE
+
+    root = store_root or SHADOW_BASE
+    now = dt.datetime.now(dt.UTC)
+    path = write_report(
+        root / f"v{shadow_version}",
+        out_dir or REPO_ROOT / "reports",
+        now=now,
+        shadow_version=shadow_version,
+    )
+    print(f"report written: {path}")
+    print(ATTRIBUTION)
+
+
+@shadow.command("health")
+def shadow_health_cmd(
+    out_dir: Annotated[
+        Path | None,
+        typer.Option("--out-dir", help="Where to write health-YYYY-MM-DD.md and health-latest.md."),
+    ] = None,
+    ledger_dir: Annotated[
+        Path | None,
+        typer.Option("--ledger-dir", help="Folder holding tick_runs.jsonl; default logs/."),
+    ] = None,
+    freeze_root: Annotated[
+        Path | None,
+        typer.Option("--freeze-root", help="Repo root whose freeze is checked; default this repo."),
+    ] = None,
+    store_root: StoreRoot = None,
+    shadow_version: ShadowVersion = DEFAULT_SHADOW_VERSION,
+) -> None:
+    """SHD-25: the daily health check (read-only), by hand. Writes nothing to the store and no
+    job_runs row; the tick runs it once a day at or after 09:15 ET."""
+    from ge.config import REPO_ROOT
+    from ge.ingest.nflverse import current_season
+    from ge.shadow.monitor import run_health
+    from ge.shadow.monitoring_config import load_monitoring
+    from ge.shadow.store import SHADOW_BASE
+
+    logs = REPO_ROOT / "logs"
+    res, path = run_health(
+        store_root=store_root or SHADOW_BASE,
+        version=shadow_version,
+        now=dt.datetime.now(dt.UTC),
+        out_dir=out_dir or logs,
+        ledger_dir=ledger_dir or logs,
+        freeze_root=freeze_root or REPO_ROOT,
+        season=current_season(),
+        mon=load_monitoring(),
+    )
+    print(f"{'PASS' if res.passed else 'FAIL'}: {'; '.join(res.reasons) or 'no reasons'}")
+    print(f"health written: {path}")
+    print(ATTRIBUTION)
 
 
 @shadow.command("price")
